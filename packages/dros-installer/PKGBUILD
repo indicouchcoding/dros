@@ -1,0 +1,20 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-installer
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DrOS installer: Calamares settings, DrOS branding and slideshow, live-image cleanup"
+arch=('any')
+url="https://github.com/indicouchcoding/dros"
+license=('GPL-3.0-or-later')
+depends=('calamares' 'sudo' 'grub' 'efibootmgr' 'os-prober' 'rsync' 'squashfs-tools')
+# Files only; calamares itself comes from the prebuilt [dros] packages (see .nodeps).
+
+package() {
+    install -d "$pkgdir/etc/calamares"
+    cp -R "$startdir/calamares/." "$pkgdir/etc/calamares/"
+    chmod 755 "$pkgdir/etc/calamares/scripts/dros-cleanup-live"
+    find "$pkgdir/etc/calamares" -type f ! -path '*/scripts/*' -exec chmod 644 {} +
+
+    install -Dm755 "$startdir/dros-install" "$pkgdir/usr/bin/dros-install"
+    install -Dm644 "$startdir/dros-install.desktop" "$pkgdir/usr/share/applications/dros-install.desktop"
+}

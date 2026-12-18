@@ -1,0 +1,5 @@
+# AUR packages built (in this order) by .github/workflows/build-packages.yml and
+# published as the GitHub Release "pkg-calamares-aur". Each is installed after it
+# builds, so later ones can depend on earlier ones.
+ckbcomp
+calamares

@@ -1,0 +1,39 @@
+---
+componentName: dros
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,700px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         DrOS
+    shortProductName:    DrOS
+    version:             0.3
+    shortVersion:        0.3
+    versionedName:       DrOS
+    shortVersionedName:  DrOS
+    bootloaderEntryName: DrOS
+    productUrl:          https://github.com/indicouchcoding/dros
+    supportUrl:          https://github.com/indicouchcoding/dros/issues
+    knownIssuesUrl:      https://github.com/indicouchcoding/dros/issues
+    releaseNotesUrl:     https://github.com/indicouchcoding/dros
+    donateUrl:           https://github.com/indicouchcoding/dros
+
+images:
+    productLogo:    "logo.png"
+    productIcon:    "logo.png"
+    productWelcome: "welcome.png"
+
+slideshow:    "show.qml"
+slideshowAPI: 2
+
+# Sidebar in the DrOS space palette (Deep Space, Cobalt).
+style:
+    SidebarBackground:        "#0B1630"
+    SidebarText:              "#F2F5FF"
+    SidebarTextCurrent:       "#FFFFFF"
+    SidebarBackgroundCurrent: "#4B5CFF"

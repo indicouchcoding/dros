@@ -1,0 +1,49 @@
+#!/bin/bash
+# DrOS installer: runs inside the freshly copied system (chroot) and turns the live image
+# into a normal installed system. Every step is safe to run when its target is absent.
+set -u
+say() { echo "dros-cleanup-live: $*"; }
+
+# --- the live session: passwordless "dro" user, auto-login, NOPASSWD sudo ---
+rm -f /etc/sudoers.d/10-dros-live
+rm -f /etc/sddm.conf.d/10-dros-live.conf
+rm -f /etc/systemd/system/dros-live-user.service \
+      /etc/systemd/system/multi-user.target.wants/dros-live-user.service \
+      /usr/local/bin/dros-live-setup
+
+# --- root had an empty password on the live ISO; lock it (users get sudo via wheel) ---
+usermod -p '!' root && say "root account locked"
+
+# --- archiso plumbing ---
+rm -f /etc/mkinitcpio.conf.d/archiso.conf
+rm -f /etc/systemd/system/pacman-init.service \
+      /etc/systemd/system/multi-user.target.wants/pacman-init.service \
+      /etc/systemd/system/etc-pacman.d-gnupg.mount
+rm -f /etc/systemd/journald.conf.d/volatile-storage.conf \
+      /etc/systemd/logind.conf.d/do-not-suspend.conf \
+      /etc/systemd/resolved.conf.d/archiso.conf \
+      /etc/ssh/sshd_config.d/10-archiso.conf
+rm -f /etc/systemd/system-generators/systemd-gpt-auto-generator
+rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf
+rm -f /etc/systemd/system/livecd-talk.service \
+      /etc/systemd/system/livecd-alsa-unmuter.service \
+      /etc/systemd/system/multi-user.target.wants/livecd-talk.service \
+      /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service
+rm -f /etc/pacman.d/hooks/uncomment-mirrors.hook \
+      /etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook
+rm -rf /usr/local/bin/livecd-sound /usr/local/bin/Installation_guide /usr/local/share/livecd-sound
+rm -f /root/.automated_script.sh /root/.zlogin
+rm -f /etc/motd
+
+# --- services that only make sense on a rescue/live medium or inside specific VMs ---
+for unit in sshd vmtoolsd vmware-vmblock-fuse vboxservice hv_fcopy_daemon hv_kvp_daemon hv_vss_daemon; do
+    rm -f "/etc/systemd/system/multi-user.target.wants/${unit}.service"
+done
+
+# --- pacman keyring: the live ISO kept it in memory, so build a real one ---
+if [[ ! -s /etc/pacman.d/gnupg/pubring.gpg && ! -s /etc/pacman.d/gnupg/pubring.kbx ]]; then
+    pacman-key --init && pacman-key --populate archlinux && say "pacman keyring ready"
+fi
+
+say "done"
+exit 0

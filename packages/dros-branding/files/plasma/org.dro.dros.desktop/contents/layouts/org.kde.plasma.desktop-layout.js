@@ -20,6 +20,12 @@ for (var p = 0; p < allPanels.length; p++) {
 
 // Taskbar pins: file manager, browser, then the DRO apps that are installed.
 var pins = "preferred://filemanager,preferred://browser,applications:studio.indicouch.dro-bs.desktop";
+// On the live ISO, "Install DrOS" goes first.
+try {
+    if (applicationExists("dros-install.desktop")) {
+        pins = "applications:dros-install.desktop," + pins;
+    }
+} catch (e) { }
 for (var q = 0; q < allPanels.length; q++) {
     var taskbars = allPanels[q].widgets("org.kde.plasma.icontasks");
     for (var t = 0; t < taskbars.length; t++) {

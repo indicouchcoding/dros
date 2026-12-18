@@ -1,0 +1,4 @@
+#!/bin/sh
+# Start the DrOS installer as root, keeping the session's display variables so it can open
+# its window on the live desktop. The log helps when something goes wrong.
+exec sudo -E calamares "$@" >/tmp/dros-install.log 2>&1

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install DrOS
+GenericName=System Installer
+Comment=Install DrOS on this computer
+Exec=dros-install
+Icon=dros-app
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=install;installer;calamares;setup;

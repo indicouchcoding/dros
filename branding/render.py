@@ -8,6 +8,7 @@ Outputs (all committed, so ISO builds don't need Python):
       DrOS.colors                                                            KDE color scheme
   packages/dros-plymouth/theme/*.png                                         boot animation layers
   iso/syslinux/splash.png                                                    BIOS boot menu background
+  packages/dros-installer/calamares/branding/dros/*.png                      installer logo, banner, slideshow
 
 Needs: pip install cairocffi cairosvg shapely
 Font:  branding/fonts/Outfit-Bold.ttf must be installed (e.g. copy to ~/.fonts and run fc-cache).
@@ -28,6 +29,7 @@ import logo  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRAND = ROOT / "packages" / "dros-branding" / "files"
 PLY = ROOT / "packages" / "dros-plymouth" / "theme"
+INST = ROOT / "packages" / "dros-installer" / "calamares" / "branding" / "dros"
 WORDMARK_FONT = "Outfit"
 
 
@@ -277,6 +279,117 @@ def plymouth(p):
     bs.write_to_png(str(PLY / "bar-block.png"))
 
 
+# -------------------------------------------------------------- installer --
+def text_block(ctx, text, x, y, width, size, color, font="Inter", weight=cairo.FONT_WEIGHT_NORMAL, leading=1.4):
+    """Draw word-wrapped text; returns the y below the last line."""
+    ctx.select_font_face(font, cairo.FONT_SLANT_NORMAL, weight)
+    ctx.set_font_size(size)
+    ctx.set_source_rgb(*rgb(color))
+    line, lines = "", []
+    for word in text.split():
+        trial = (line + " " + word).strip()
+        if ctx.text_extents(trial)[4] > width and line:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    lines.append(line)
+    for ln in lines:
+        y += size * leading
+        ctx.move_to(x, y)
+        ctx.show_text(ln)
+    return y
+
+
+def slide(p, path, title, body, art):
+    w, h = 800, 450
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+    ctx = cairo.Context(s)
+    space(ctx, w, h, p, seed=hash(title) % 1000, star_density=0.7)
+    art(ctx, 470, 75, 300)                      # illustration on the right, centered
+    ctx.select_font_face(WORDMARK_FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(40)
+    ctx.set_source_rgb(*rgb(p["DRO_TEXT"]))
+    ctx.move_to(48, 205)
+    ctx.show_text(title)
+    text_block(ctx, body, 48, 220, 380, 19, p["DRO_TEXT_DIM"])
+    s.write_to_png(str(path))
+
+
+def installer(p):
+    INST.mkdir(parents=True, exist_ok=True)
+    svg_surface(logo.mark_color("il"), 256).write_to_png(str(INST / "logo.png"))
+
+    # welcome banner: the mark and the name on a starfield
+    w, h = 800, 280
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    ctx = cairo.Context(s)
+    ctx.new_path(); r = 24
+    ctx.arc(r, r, r, math.pi, 1.5 * math.pi); ctx.arc(w - r, r, r, 1.5 * math.pi, 0)
+    ctx.arc(w - r, h - r, r, 0, 0.5 * math.pi); ctx.arc(r, h - r, r, 0.5 * math.pi, math.pi)
+    ctx.close_path(); ctx.clip()
+    space(ctx, w, h, p, seed=21, star_density=0.8)
+    ctx.set_source_surface(svg_surface(logo.mark_color("iw"), 200), 150, 40)
+    ctx.paint()
+    wordmark(ctx, p["DRO_NAME"], 372, 168, 104, p["DRO_TEXT"])
+    s.write_to_png(str(INST / "welcome.png"))
+
+    def mark_art(ctx, x, y, size):
+        ctx.set_source_surface(svg_surface(logo.mark_color("sa"), size), x, y); ctx.paint()
+
+    def png_art(png):
+        def draw(ctx, x, y, size):
+            img = cairo.ImageSurface.create_from_png(str(png))
+            k = (size * 0.78) / img.get_width()
+            ctx.save(); ctx.translate(x + size * 0.11, y + size * 0.11); ctx.scale(k, k)
+            ctx.set_source_surface(img, 0, 0); ctx.paint(); ctx.restore()
+        return draw
+
+    def palette_art(ctx, x, y, size):
+        cols = [p["DRO_NEBULA"], p["DRO_ACCENT"], p["DRO_ICE"], p["DRO_ACCENT_2"], p["DRO_COMET"]]
+        cx, cy = x + size / 2, y + size / 2
+        for i, c in enumerate(cols):
+            a = -math.pi / 2 + i * 2 * math.pi / len(cols)
+            ctx.arc(cx + 0.33 * size * math.cos(a), cy + 0.33 * size * math.sin(a), 0.11 * size, 0, 2 * math.pi)
+            ctx.set_source_rgba(*rgb(c), 0.92); ctx.fill()
+        ctx.set_source_surface(svg_surface(logo.mark_color("pa"), int(size * 0.40)), cx - size * 0.20, cy - size * 0.20)
+        ctx.paint()
+
+    def apps_art(ctx, x, y, size):
+        cols = [p["DRO_ACCENT"], p["DRO_ACCENT_2"], p["DRO_NEBULA"], p["DRO_ICE"], p["DRO_COMET"],
+                "#F05A6E", "#F5B84A", p["DRO_ACCENT"], p["DRO_ACCENT_2"]]
+        t, g = size * 0.25, size * 0.06
+        for i, c in enumerate(cols):
+            tx, ty = x + size * 0.09 + (i % 3) * (t + g), y + size * 0.09 + (i // 3) * (t + g)
+            rr = t * 0.24
+            ctx.new_path()
+            ctx.arc(tx + rr, ty + rr, rr, math.pi, 1.5 * math.pi); ctx.arc(tx + t - rr, ty + rr, rr, 1.5 * math.pi, 0)
+            ctx.arc(tx + t - rr, ty + t - rr, rr, 0, 0.5 * math.pi); ctx.arc(tx + rr, ty + t - rr, rr, 0.5 * math.pi, math.pi)
+            ctx.close_path()
+            ctx.set_source_rgba(*rgb(c), 0.9); ctx.fill()
+
+    def orbit_art(ctx, x, y, size):
+        cx, cy = x + size / 2, y + size / 2
+        for k, (rx, ry, a) in enumerate(((0.46, 0.16, 0.5), (0.34, 0.12, 0.35))):
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(math.radians(-16)); ctx.scale(rx * size, ry * size)
+            ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.restore()
+            ctx.set_source_rgba(*rgb(p["DRO_ACCENT_2"]), a); ctx.set_line_width(2.5); ctx.stroke()
+        glow = cairo.RadialGradient(cx, cy, 0, cx, cy, size * 0.2)
+        glow.add_color_stop_rgba(0, *rgb(p["DRO_ICE"]), 0.9); glow.add_color_stop_rgba(1, *rgb(p["DRO_ICE"]), 0)
+        ctx.set_source(glow); ctx.arc(cx, cy, size * 0.2, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgb(*rgb("#EFFFD9")); ctx.arc(cx + size * 0.40, cy - size * 0.10, size * 0.035, 0, 2 * math.pi); ctx.fill()
+
+    slides = [
+        ("Welcome to DrOS", "A new era for your PC. DrOS is installing now, so sit back while we get everything in place.", mark_art),
+        ("Create with DRO-BS", "Stream, record and capture your screen. DRO-BS is pinned to your taskbar, ready to go live.", png_art(ROOT / "packages" / "dro-bs" / "dro-bs.png")),
+        ("Make it yours", "DrOS runs KDE Plasma. Change colors, wallpaper, panels and widgets in System Settings.", palette_art),
+        ("Apps for everything", "Discover installs thousands of apps, Flatpaks included, in a couple of clicks.", apps_art),
+        ("Almost there", "When DrOS finishes, restart, remove the install media and log in with the account you just made.", orbit_art),
+    ]
+    for i, (title, body, art) in enumerate(slides, 1):
+        slide(p, INST / f"slide{i}.png", title, body, art)
+
+
 # ------------------------------------------------------------------ KDE ----
 def kde_colors(p):
     ink, surf, surf2 = p["DRO_INK"], p["DRO_SURFACE"], p["DRO_SURFACE_2"]
@@ -324,6 +437,7 @@ def main():
         wallpaper(w, h, p, BRAND / "wallpaper" / f"{w}x{h}.png")
     splash(p, ROOT / "iso" / "syslinux" / "splash.png")
     plymouth(p)
+    installer(p)
     print("rendered brand assets")
 
 

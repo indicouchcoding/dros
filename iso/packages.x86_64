@@ -171,6 +171,11 @@ dros-branding
 dros-plymouth
 plymouth
 
+# ---- Installer (live only; it removes itself from installed systems) ----
+calamares
+dros-installer
+os-prober
+
 # DRO ecosystem apps — uncomment as each PKGBUILD gets a real source:
 dro-bs
 #drotv

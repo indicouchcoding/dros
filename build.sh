@@ -68,13 +68,23 @@ build_packages() {
     for dir in "$ROOT"/packages/*/; do
         name="$(basename "$dir")"
         [[ "$name" == _* ]] && continue                          # templates
-        [[ -f "$dir/PKGBUILD" ]] || continue
+        [[ -f "$dir/PKGBUILD" || -f "$dir/aur" ]] || continue
         if [[ -f "$dir/.wip" ]]; then log "  skip $name (has .wip)"; continue; fi
 
-        # Heavy packages (.prebuilt) are built by .github/workflows/build-packages.yml;
-        # use that result when it has been downloaded into ./prebuilt, else build here.
+        # Heavy or AUR-only packages (.prebuilt) are built by .github/workflows/build-packages.yml
+        # and downloaded into ./prebuilt before this runs.
         if [[ -f "$dir/.prebuilt" ]]; then
-            local file
+            local file aurpkg found
+            if [[ -f "$dir/aur" ]]; then
+                while read -r aurpkg; do
+                    found="$(compgen -G "$ROOT/prebuilt/${aurpkg}-[0-9]*.pkg.tar.zst" | head -n1 || true)"
+                    [[ -n "$found" ]] || die "Missing prebuilt AUR package '$aurpkg' in ./prebuilt (built by the 'Build prebuilt packages' workflow)."
+                    log "  prebuilt $(basename "$found")"
+                    cp "$found" "$REPO/"
+                    built=$((built + 1))
+                done < <(grep -vE '^\s*(#|$)' "$dir/aur")
+                continue
+            fi
             file="$(prebuilt_name "$dir/PKGBUILD")"
             if [[ -f "$ROOT/prebuilt/$file" ]]; then
                 log "  prebuilt $name ($file)"
@@ -85,13 +95,18 @@ build_packages() {
             log "  no prebuilt $file in ./prebuilt, building $name from source (slow)"
         fi
 
+        # Packages that only ship files (.nodeps) can depend on other [dros] packages
+        # that aren't installable on the build host yet, so skip makepkg's dependency check.
+        local deps_flag="-s"
+        [[ -f "$dir/.nodeps" ]] && deps_flag="-d"
+
         log "  makepkg $name"
         cp -R "$dir" "$WORK/pkgsrc/$name"
         if (( EUID == 0 )); then
             chown -R "$BUILDER" "$WORK/pkgsrc/$name"
-            (cd "$WORK/pkgsrc/$name" && runuser -u "$BUILDER" -- makepkg -s -f --noconfirm)
+            (cd "$WORK/pkgsrc/$name" && runuser -u "$BUILDER" -- makepkg "$deps_flag" -f --noconfirm)
         else
-            (cd "$WORK/pkgsrc/$name" && makepkg -s -f --noconfirm)
+            (cd "$WORK/pkgsrc/$name" && makepkg "$deps_flag" -f --noconfirm)
         fi
         cp "$WORK/pkgsrc/$name"/*.pkg.tar.zst "$REPO/"
         built=$((built + 1))

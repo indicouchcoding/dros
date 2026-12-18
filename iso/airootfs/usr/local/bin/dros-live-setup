@@ -5,3 +5,9 @@ if ! id dro &>/dev/null; then
     useradd -m -c "DrOS Live" -G wheel,audio,video,network,storage,input -s /usr/bin/zsh dro
     passwd -d dro >/dev/null
 fi
+
+# "Install DrOS" on the live desktop
+if [[ -f /usr/share/applications/dros-install.desktop ]]; then
+    install -d -o dro -g dro /home/dro/Desktop
+    install -m755 -o dro -g dro /usr/share/applications/dros-install.desktop /home/dro/Desktop/dros-install.desktop
+fi

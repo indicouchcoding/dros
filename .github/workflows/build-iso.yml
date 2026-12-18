@@ -42,8 +42,7 @@ jobs:
           missing=""
           for d in packages/*/; do
             [ -f "$d/.prebuilt" ] || continue
-            source <(grep -E '^(pkgname|pkgver|pkgrel)=' "$d/PKGBUILD")
-            tag="pkg-${pkgname}-${pkgver}-${pkgrel}"
+            tag="$(ci/prebuilt-tag.sh "$d")"
             if gh release download "$tag" -D prebuilt -p '*.pkg.tar.zst' --clobber; then
               echo "Using $tag"
             else

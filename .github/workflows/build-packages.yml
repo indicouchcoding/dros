@@ -1,14 +1,22 @@
 name: Build prebuilt packages
 
-# Heavy DrOS packages (folders with a .prebuilt file) are built here once and published
-# as GitHub Releases named pkg-<name>-<version>-<rel>. The ISO build downloads them.
+# Heavy or AUR-only DrOS packages (folders with a .prebuilt file) are built here once and
+# published as GitHub Releases (tag from ci/prebuilt-tag.sh). The ISO build downloads them.
 on:
   push:
     branches: [main]
     paths:
       - 'packages/dro-bs/**'
+      - 'packages/calamares/**'
+      - 'ci/build-prebuilt.sh'
+      - 'ci/prebuilt-tag.sh'
       - '.github/workflows/build-packages.yml'
   workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the release already exists
+        type: boolean
+        default: false
 
 concurrency:
   group: build-packages
@@ -18,21 +26,25 @@ permissions:
   contents: write
 
 jobs:
-  dro-bs:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [dro-bs, calamares]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Skip if this version is already published
+      - name: Skip if already published
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          source <(grep -E '^(pkgname|pkgver|pkgrel)=' packages/dro-bs/PKGBUILD)
-          tag="pkg-${pkgname}-${pkgver}-${pkgrel}"
+          tag="$(ci/prebuilt-tag.sh packages/${{ matrix.package }})"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if gh release view "$tag" >/dev/null 2>&1 && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+          if gh api "repos/${{ github.repository }}/releases/tags/$tag" >/dev/null 2>&1 \
+             && [ "${{ inputs.force }}" != "true" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "$tag is already published."
           fi
@@ -44,33 +56,20 @@ jobs:
           sudo docker image prune --all --force
           df -h /
 
-      - name: Build DRO-BS in an Arch Linux container
+      - name: Build in an Arch Linux container
         if: steps.check.outputs.skip != 'true'
-        run: |
-          docker run --rm -v "$PWD":/dros archlinux:latest bash -euo pipefail -c '
-            pacman -Syu --noconfirm --needed base-devel git sudo
-            useradd -m builder
-            echo "builder ALL=(ALL) NOPASSWD: /usr/bin/pacman" > /etc/sudoers.d/90-builder
-            cp -r /dros/packages/dro-bs /home/builder/dro-bs
-            chown -R builder /home/builder/dro-bs
-            cd /home/builder/dro-bs
-            runuser -u builder -- env MAKEFLAGS="-j$(nproc)" makepkg -s --noconfirm
-            mkdir -p /dros/out-pkg
-            cp ./*.pkg.tar.zst /dros/out-pkg/
-            pacman -Qlp /dros/out-pkg/*.pkg.tar.zst | grep -E "usr/bin/|applications/|icons/"
-          '
-          ls -lh out-pkg
+        run: docker run --rm -v "$PWD":/dros archlinux:latest /dros/ci/build-prebuilt.sh ${{ matrix.package }}
 
-      - name: Publish package
+      - name: Publish
         if: steps.check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${{ steps.check.outputs.tag }}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" out-pkg/*.pkg.tar.zst --clobber
-          else
-            gh release create "$tag" out-pkg/*.pkg.tar.zst --prerelease \
-              --title "Package: ${tag#pkg-}" \
-              --notes "Prebuilt DrOS package, used by the ISO build. Built from packages/dro-bs/PKGBUILD."
+          # replace the release wholesale so no older package versions linger in it
+          if gh api "repos/${{ github.repository }}/releases/tags/$tag" >/dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag
           fi
+          gh release create "$tag" out-pkg/*.pkg.tar.zst --prerelease \
+            --title "Package: ${tag#pkg-}" \
+            --notes "Prebuilt DrOS package(s) from packages/${{ matrix.package }}, used by the ISO build: $(cd out-pkg && ls *.pkg.tar.zst | tr '\n' ' ')"
