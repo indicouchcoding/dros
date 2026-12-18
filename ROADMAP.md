@@ -8,12 +8,14 @@
 - [x] Package skeletons for DRO-BS, DroTV, DroTube
 - [x] First real build (GitHub Actions) + UEFI boot test in VirtualBox — desktop, autologin, wallpaper OK
 - [ ] BIOS boot test
-- [ ] Verify in VM: boot screen, DrOS start button
+- [x] Verify in VM: boot screen, space theme
 - [x] Logo v1 "Crystal Orbit" + space palette, space wallpaper, branded boot menu
 - [x] Boot screen (Plymouth): orbiting moon + XP/7-style loading bar
 
 ## v0.2 — DRO apps on board
-- [x] DRO-BS 1.3.0 packaged (built once by build-packages.yml, pinned to the taskbar)
+- [x] DRO-BS 1.3.0 packaged and in the ISO (built once by build-packages.yml, pinned to the taskbar)
+- [ ] Verify DRO-BS in VM: launches, screen capture (PipeWire portal), recording
+- [ ] DRO-BS Linux branding: app name/window title still say OBS-Studio-Rust (fix in the DRO-BS repo)
 - [ ] DroTube (needs a GitHub repo under indicouchcoding; BSD-4 advertising clause)
 - [ ] DroTV (decision pending: ship without the third-party "Watch providers" feature)
 - [ ] DRO-Sidian: build as an original app (no code yet)
@@ -44,3 +46,5 @@
 | Theme | Space: Deep Space, Nebula, Cobalt, Ice, Aurora, Comet | Fits the orbit logo and the "new era" story |
 | Typeface | Outfit (wordmark), Inter (UI), JetBrains Mono (mono) | |
 | Packaging | Own `[dros]` pacman repo | Same model as EndeavourOS/Manjaro; updates flow through pacman |
+| Heavy apps | Built once by CI, published as `pkg-*` releases, downloaded by the ISO build | Keeps ISO builds ~30 min |
+| DRO-BS on Linux | Mbed TLS 3 (`mbedtls3`), no browser source, VLC, AJA or WebRTC for now | Arch ships Mbed TLS 4; CEF and the rest add weight |
