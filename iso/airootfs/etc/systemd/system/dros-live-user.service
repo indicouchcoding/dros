@@ -1,0 +1,12 @@
+[Unit]
+Description=Create the DrOS live session user
+Before=display-manager.service systemd-user-sessions.service
+ConditionPathExists=!/home/dro
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/dros-live-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

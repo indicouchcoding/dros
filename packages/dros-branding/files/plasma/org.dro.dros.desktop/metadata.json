@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "DRO" }],
+        "Category": "",
+        "Description": "The DrOS desktop look",
+        "Id": "org.dro.dros.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "DrOS",
+        "Version": "0.1"
+    },
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-MainScript": "defaults"
+}

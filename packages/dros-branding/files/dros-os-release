@@ -1,0 +1,2 @@
+#!/bin/sh
+install -Dm644 /usr/share/dros/os-release /usr/lib/os-release

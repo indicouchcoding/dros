@@ -1,0 +1,11 @@
+NAME="DrOS"
+PRETTY_NAME="DrOS"
+ID=dros
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;123;92;255"
+HOME_URL="https://example.com/dros"
+DOCUMENTATION_URL="https://example.com/dros/docs"
+SUPPORT_URL="https://example.com/dros/support"
+BUG_REPORT_URL="https://example.com/dros/issues"
+LOGO=dros

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 1" width="640" height="160">
+  <defs>
+    <linearGradient id="g" x1="0.16" y1="0.12" x2="0.88" y2="0.88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7B5CFF"/><stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#g)" fill-rule="evenodd" d="M0.16 0.12 H0.5 A0.38 0.38 0 0 1 0.5 0.88 H0.16 Z M0.36 0.32 H0.5 A0.18 0.18 0 0 1 0.5 0.68 H0.36 Z"/>
+  <circle cx="0.5" cy="0.5" r="0.075" fill="#22D3EE"/>
+  <text x="1.08" y="0.74" font-family="Inter, 'Noto Sans', sans-serif" font-weight="700"
+        font-size="0.62" letter-spacing="-0.02" fill="#F4F5FA">DrOS</text>
+</svg>

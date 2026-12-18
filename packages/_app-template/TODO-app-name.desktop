@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TODO App Name
+Comment=TODO short description
+Exec=TODO-app-name %U
+Icon=TODO-app-name
+Categories=AudioVideo;Network;
+StartupWMClass=TODO-app-name

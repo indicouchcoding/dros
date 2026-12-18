@@ -1,0 +1,35 @@
+# Maintainer: DRO <dros@example.com>
+#
+# Template for a DRO ecosystem app (DRO-BS, DroTV, DroTube, ...).
+# 1. Copy this folder to packages/<app-name>/ and fill in every TODO.
+# 2. Delete the .wip file in that folder so build.sh starts building it.
+# 3. Uncomment the app's name in iso/packages.x86_64.
+#
+# Pick ONE package() style below and delete the others.
+
+pkgname=drotube          # lowercase, e.g. drotube
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DroTube — DRO ecosystem app (TODO description)"
+arch=('x86_64')
+url="https://example.com/TODO"
+license=('LicenseRef-DRO-Proprietary')   # or an SPDX id, e.g. MIT
+depends=()                     # runtime deps, e.g. ('gtk3' 'nss') for Electron
+makedepends=()                 # build deps, e.g. ('nodejs' 'npm') or ('rust' 'cargo')
+source=("TODO-release-tarball-or-git-url")
+sha256sums=('SKIP')            # replace with real checksums before release
+
+# --- Style A: prebuilt release (Electron / Tauri / any binary tarball) ---
+package() {
+    install -d "$pkgdir/opt/$pkgname" "$pkgdir/usr/bin"
+    cp -R "$srcdir"/TODO-extracted-folder/* "$pkgdir/opt/$pkgname/"
+    ln -s "/opt/$pkgname/TODO-binary" "$pkgdir/usr/bin/$pkgname"
+    install -Dm644 "$startdir/$pkgname.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
+    install -Dm644 "$startdir/$pkgname.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+}
+
+# --- Style B: build from source ---
+# build() {
+#     cd "$srcdir/TODO-src-dir"
+#     npm ci && npm run build          # or: cargo build --release --locked
+# }

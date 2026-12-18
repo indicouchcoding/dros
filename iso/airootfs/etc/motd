@@ -1,0 +1,5 @@
+Welcome to DrOS (live).
+
+This is a live session: changes are lost on reboot.
+Graphical desktop starts automatically on tty1 via SDDM.
+For Wi-Fi from the console, use nmtui.

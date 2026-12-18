@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Build the DrOS live ISO.
+#
+#   ./build.sh            on an Arch Linux machine (needs: archiso base-devel; uses sudo)
+#   ./build.sh --docker   anywhere with Docker or Podman (runs an Arch container)
+#
+# Steps: build every package in packages/ into a local [dros] repo,
+#        point the ISO profile at that repo, then run mkarchiso.
+# The ISO lands in ./out/.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OUT="${OUT:-$ROOT/out}"
+WORK="${WORK:-$ROOT/work}"
+REPO="$WORK/repo"
+BUILDER="dros-builder"   # makepkg refuses to run as root, so root builds use this user
+
+log() { printf '\033[38;2;123;92;255m==> DrOS:\033[0m %s\n' "$*"; }
+die() { printf '\033[31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
+
+as_root() { if (( EUID == 0 )); then "$@"; else sudo "$@"; fi; }
+
+run_in_container() {
+    local engine
+    engine="$(command -v podman || command -v docker || true)"
+    [[ -n "$engine" ]] || die "Neither podman nor docker is installed."
+    log "Building inside an Arch Linux container with $(basename "$engine")"
+    # --privileged: mkarchiso needs loop devices and mounts.
+    "$engine" run --rm --privileged \
+        -v "$ROOT":/dros \
+        -e OUT=/dros/out -e WORK=/tmp/dros-work \
+        archlinux:latest \
+        bash -c 'pacman -Syu --noconfirm --needed archiso base-devel git sudo && /dros/build.sh'
+}
+
+check_host() {
+    [[ -f /etc/arch-release ]] || die "Not an Arch Linux host. Use: ./build.sh --docker"
+    local tool
+    for tool in mkarchiso makepkg repo-add; do
+        command -v "$tool" >/dev/null || die "Missing $tool. Install with: sudo pacman -S --needed archiso base-devel"
+    done
+}
+
+ensure_builder() {
+    (( EUID == 0 )) || return 0
+    id "$BUILDER" &>/dev/null || useradd -m "$BUILDER"
+    # lets makepkg -s install build dependencies inside the container
+    echo "$BUILDER ALL=(ALL) NOPASSWD: /usr/bin/pacman" > /etc/sudoers.d/90-dros-builder
+    chmod 440 /etc/sudoers.d/90-dros-builder
+}
+
+build_packages() {
+    log "Building DrOS packages into $REPO"
+    rm -rf "$WORK/pkgsrc" "$REPO"
+    mkdir -p "$WORK/pkgsrc" "$REPO"
+
+    local dir name built=0
+    for dir in "$ROOT"/packages/*/; do
+        name="$(basename "$dir")"
+        [[ "$name" == _* ]] && continue                          # templates
+        [[ -f "$dir/PKGBUILD" ]] || continue
+        if [[ -f "$dir/.wip" ]]; then log "  skip $name (has .wip)"; continue; fi
+
+        log "  makepkg $name"
+        cp -R "$dir" "$WORK/pkgsrc/$name"
+        if (( EUID == 0 )); then
+            chown -R "$BUILDER" "$WORK/pkgsrc/$name"
+            (cd "$WORK/pkgsrc/$name" && runuser -u "$BUILDER" -- makepkg -s -f --noconfirm)
+        else
+            (cd "$WORK/pkgsrc/$name" && makepkg -s -f --noconfirm)
+        fi
+        cp "$WORK/pkgsrc/$name"/*.pkg.tar.zst "$REPO/"
+        built=$((built + 1))
+    done
+    (( built > 0 )) || die "No packages were built."
+    repo-add -q "$REPO/dros.db.tar.gz" "$REPO"/*.pkg.tar.zst
+}
+
+prepare_profile() {
+    log "Preparing ISO profile"
+    rm -rf "$WORK/profile"
+    cp -R "$ROOT/iso" "$WORK/profile"
+    sed -i "s#@DROS_REPO_DIR@#$REPO#" "$WORK/profile/pacman.conf"
+}
+
+build_iso() {
+    log "Running mkarchiso (this takes a while)"
+    mkdir -p "$OUT"
+    as_root rm -rf "$WORK/archiso"
+    as_root mkarchiso -v -r -w "$WORK/archiso" -o "$OUT" "$WORK/profile"
+    log "Done. ISO is in $OUT"
+}
+
+case "${1:-}" in
+    --docker|--container) run_in_container ;;
+    -h|--help) sed -n '2,10p' "$0" ;;
+    "")
+        check_host
+        ensure_builder
+        build_packages
+        prepare_profile
+        build_iso
+        ;;
+    *) die "Unknown option: $1 (try --help)" ;;
+esac

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Creates the passwordless "dro" user that the live session logs in as.
+set -euo pipefail
+if ! id dro &>/dev/null; then
+    useradd -m -c "DrOS Live" -G wheel,audio,video,network,storage,input -s /usr/bin/zsh dro
+    passwd -d dro >/dev/null
+fi

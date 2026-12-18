@@ -1,0 +1,12 @@
+# The "filesystem" package owns /usr/lib/os-release and resets it to Arch on
+# every upgrade. Re-apply DrOS's identity after any transaction that touches it.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/lib/os-release
+
+[Action]
+Description = Applying DrOS os-release...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/dros-os-release

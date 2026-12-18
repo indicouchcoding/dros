@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DRO-BS
+Comment=TODO short description
+Exec=dro-bs %U
+Icon=dro-bs
+Categories=AudioVideo;Network;
+StartupWMClass=dro-bs

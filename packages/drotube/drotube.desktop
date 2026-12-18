@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DroTube
+Comment=TODO short description
+Exec=drotube %U
+Icon=drotube
+Categories=AudioVideo;Network;
+StartupWMClass=drotube

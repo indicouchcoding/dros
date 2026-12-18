@@ -1,0 +1,2 @@
+# Live session only: the installed system will not ship this file.
+dro ALL=(ALL:ALL) NOPASSWD: ALL

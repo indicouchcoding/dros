@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DroTV
+Comment=TODO short description
+Exec=drotv %U
+Icon=drotv
+Categories=AudioVideo;Network;
+StartupWMClass=drotv

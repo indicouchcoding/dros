@@ -1,0 +1,46 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-branding
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DrOS identity: os-release, logo, wallpaper, KDE Plasma look and SDDM background"
+arch=('any')
+url="https://example.com/dros"
+license=('GPL-2.0-or-later' 'CC-BY-SA-4.0')
+depends=('filesystem')
+optdepends=('plasma-desktop: DrOS desktop look'
+            'sddm: branded login background'
+            'inter-font: DrOS UI typeface'
+            'ttf-jetbrains-mono: DrOS monospace typeface')
+install=dros-branding.install
+# Source files live next to this PKGBUILD (see files/); regenerate art with branding/render.py.
+
+package() {
+    local f="$startdir/files"
+
+    # Identity
+    install -Dm644 "$f/os-release"            "$pkgdir/usr/share/dros/os-release"
+    install -Dm644 "$f/dros-os-release.hook"  "$pkgdir/usr/share/libalpm/hooks/dros-os-release.hook"
+    install -Dm755 "$f/dros-os-release"       "$pkgdir/usr/share/libalpm/scripts/dros-os-release"
+
+    # Logo (LOGO=dros in os-release resolves through the icon theme)
+    install -Dm644 "$f/dros.svg"              "$pkgdir/usr/share/icons/hicolor/scalable/apps/dros.svg"
+    install -Dm644 "$f/dros.svg"              "$pkgdir/usr/share/pixmaps/dros.svg"
+    install -Dm644 "$f/dros-wordmark.svg"     "$pkgdir/usr/share/dros/dros-wordmark.svg"
+
+    # Wallpaper (Plasma wallpaper package layout)
+    install -Dm644 "$f/wallpaper-metadata.json" "$pkgdir/usr/share/wallpapers/DrOS/metadata.json"
+    local img
+    for img in "$f"/wallpaper/*.png; do
+        install -Dm644 "$img" "$pkgdir/usr/share/wallpapers/DrOS/contents/images/$(basename "$img")"
+    done
+
+    # KDE Plasma look
+    install -Dm644 "$f/DrOS.colors"           "$pkgdir/usr/share/color-schemes/DrOS.colors"
+    install -Dm644 "$f/kdeglobals"            "$pkgdir/etc/xdg/kdeglobals"
+    install -d "$pkgdir/usr/share/plasma/look-and-feel"
+    cp -R "$f/plasma/org.dro.dros.desktop"    "$pkgdir/usr/share/plasma/look-and-feel/"
+    chmod -R u=rwX,go=rX "$pkgdir/usr/share/plasma"
+
+    # SDDM login background (Breeze theme reads theme.conf.user)
+    install -Dm644 "$f/sddm-theme.conf.user"  "$pkgdir/usr/share/sddm/themes/breeze/theme.conf.user"
+}

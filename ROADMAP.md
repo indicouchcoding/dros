@@ -1,0 +1,38 @@
+# DrOS roadmap
+
+## v0.1 — Branded live ISO  ← we are here
+- [x] archiso profile based on Arch `releng`, rebranded boot menus (BIOS + UEFI)
+- [x] KDE Plasma (Wayland) live desktop, SDDM autologin, NetworkManager, PipeWire
+- [x] `dros-branding`: os-release + pacman hook, logo, wallpaper, color scheme, Plasma look, SDDM background
+- [x] Local `[dros]` package repo built by `build.sh`
+- [x] Package skeletons for DRO-BS, DroTV, DroTube
+- [ ] **First real build + boot test in a VM** (UEFI and BIOS)
+- [ ] Swap placeholder palette and mark for the real DRO brand assets
+
+## v0.2 — DRO apps on board
+- [ ] Package DRO-BS, DroTV, DroTube (need: source/release URL, tech stack, icons)
+- [ ] Pin the apps to the Plasma panel / default favorites
+- [ ] "Welcome to DrOS" first-run app
+
+## v0.3 — Installer
+- [ ] Calamares installer with a DRO branding module (slideshow, colors, logo)
+- [ ] Installed system gets `dros-branding` + apps, no live-only config (autologin, NOPASSWD sudo)
+- [ ] Bootloader branding on installed systems (systemd-boot or GRUB theme), Plymouth boot splash
+
+## v1.0 — Real distribution
+- [ ] Host the `[dros]` repo online (GitHub Releases, S3/R2 or a VPS) so installed systems get updates
+- [ ] Package signing: GPG key + `dros-keyring` package; drop `SigLevel = Optional TrustAll`
+- [ ] CI that builds the ISO on every tagged release (GitHub Actions, Arch container)
+- [ ] Website + download page, checksums and signatures for each ISO
+- [ ] Trademark check: "Arch Linux" name/logo must not be used for DrOS itself;
+      saying "based on Arch Linux" is fine
+
+## Decisions so far
+| Topic | Choice | Why |
+|---|---|---|
+| Base | Arch Linux via archiso | Official tooling, rolling release |
+| Desktop | KDE Plasma 6 (Wayland) | Most brandable desktop; color schemes, look-and-feel packages |
+| Login | SDDM (Breeze theme, DrOS background) | Plasma default |
+| Networking | NetworkManager | Desktop-friendly; replaces releng's systemd-networkd + iwd |
+| Typeface | Inter (UI), JetBrains Mono (mono) | Placeholders until the DRO type system is set |
+| Packaging | Own `[dros]` pacman repo | Same model as EndeavourOS/Manjaro; updates flow through pacman |

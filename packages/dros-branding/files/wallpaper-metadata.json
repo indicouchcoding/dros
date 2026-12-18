@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "DRO" }],
+        "Id": "DrOS",
+        "License": "CC-BY-SA-4.0",
+        "Name": "DrOS"
+    }
+}
