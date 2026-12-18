@@ -9,6 +9,7 @@ Outputs (all committed, so ISO builds don't need Python):
   packages/dros-plymouth/theme/*.png                                         boot animation layers
   iso/syslinux/splash.png                                                    BIOS boot menu background
   packages/dros-installer/calamares/branding/dros/*.png                      installer logo, banner, slideshow
+  packages/dros-grub-theme/theme/*.png                                       GRUB menu (fonts: see its PKGBUILD)
 
 Needs: pip install cairocffi cairosvg shapely
 Font:  branding/fonts/Outfit-Bold.ttf must be installed (e.g. copy to ~/.fonts and run fc-cache).
@@ -30,6 +31,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRAND = ROOT / "packages" / "dros-branding" / "files"
 PLY = ROOT / "packages" / "dros-plymouth" / "theme"
 INST = ROOT / "packages" / "dros-installer" / "calamares" / "branding" / "dros"
+GRUB = ROOT / "packages" / "dros-grub-theme" / "theme"
+WELCOME = ROOT / "packages" / "dros-welcome" / "app"
 WORDMARK_FONT = "Outfit"
 
 
@@ -390,6 +393,62 @@ def installer(p):
         slide(p, INST / f"slide{i}.png", title, body, art)
 
 
+# ------------------------------------------------------------------- GRUB --
+def grub(p):
+    """GRUB menu theme art: background with the logo up top, selection pill, entry icon."""
+    GRUB.mkdir(parents=True, exist_ok=True)
+    (GRUB / "icons").mkdir(exist_ok=True)
+    w, h = 1920, 1080
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+    ctx = cairo.Context(s)
+    space(ctx, w, h, p, seed=31, star_density=0.9)
+    mark = 220
+    ctx.select_font_face(WORDMARK_FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(120)
+    tw = ctx.text_extents(p["DRO_NAME"])[4]
+    x0 = (w - (mark + 24 + tw)) / 2
+    ctx.set_source_surface(svg_surface(logo.mark_color("gb"), mark), x0, 150)
+    ctx.paint()
+    wordmark(ctx, p["DRO_NAME"], x0 + mark + 24, 150 + mark * 0.66, 120, p["DRO_TEXT"])
+    # a faint glass panel behind the menu (menu sits at 33%..67% x, 46%..72% y)
+    px, py, pw, ph, r = 0.31 * w, 0.43 * h, 0.38 * w, 0.30 * h, 28
+    ctx.new_path()
+    ctx.arc(px + r, py + r, r, math.pi, 1.5 * math.pi); ctx.arc(px + pw - r, py + r, r, 1.5 * math.pi, 0)
+    ctx.arc(px + pw - r, py + ph - r, r, 0, 0.5 * math.pi); ctx.arc(px + r, py + ph - r, r, 0.5 * math.pi, math.pi)
+    ctx.close_path()
+    ctx.set_source_rgba(*rgb(p["DRO_SURFACE"]), 0.55); ctx.fill_preserve()
+    ctx.set_source_rgba(1, 1, 1, 0.10); ctx.set_line_width(1.5); ctx.stroke()
+    s.write_to_png(str(GRUB / "background.png"))
+
+    # selected entry: a cobalt pill in three slices (GRUB stretches the middle)
+    hh = 56
+    for part, ww in (("w", 28), ("c", 8), ("e", 28)):
+        ps = cairo.ImageSurface(cairo.FORMAT_ARGB32, ww, hh)
+        c = cairo.Context(ps)
+        if part == "c":
+            c.rectangle(0, 0, ww, hh)
+        else:
+            cx = hh / 2 if part == "w" else ww - hh / 2
+            c.arc(cx, hh / 2, hh / 2, 0, 2 * math.pi)
+            c.rectangle(hh / 2 if part == "w" else 0, 0, ww - hh / 2, hh)
+        g = cairo.LinearGradient(0, 0, 0, hh)
+        g.add_color_stop_rgba(0, *rgb(mix(p["DRO_ACCENT"], "#FFFFFF", 0.12)), 0.95)
+        g.add_color_stop_rgba(1, *rgb(mix(p["DRO_ACCENT"], p["DRO_NEBULA"], 0.35)), 0.95)
+        c.set_source(g); c.fill()
+        ps.write_to_png(str(GRUB / f"select_{part}.png"))
+
+    svg_surface(logo.mark_color("gi"), 64).write_to_png(str(GRUB / "icons" / "dros.png"))
+
+
+# ---------------------------------------------------------------- welcome --
+def welcome_app(p):
+    WELCOME.mkdir(parents=True, exist_ok=True)
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, 1400, 940)
+    space(cairo.Context(s), 1400, 940, p, seed=41, star_density=0.7)
+    s.write_to_png(str(WELCOME / "welcome-bg.png"))
+    svg_surface(logo.mark_color("wl"), 192).write_to_png(str(WELCOME / "logo.png"))
+
+
 # ------------------------------------------------------------------ KDE ----
 def kde_colors(p):
     ink, surf, surf2 = p["DRO_INK"], p["DRO_SURFACE"], p["DRO_SURFACE_2"]
@@ -438,6 +497,8 @@ def main():
     splash(p, ROOT / "iso" / "syslinux" / "splash.png")
     plymouth(p)
     installer(p)
+    grub(p)
+    welcome_app(p)
     print("rendered brand assets")
 
 

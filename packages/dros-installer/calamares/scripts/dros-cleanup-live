@@ -40,6 +40,14 @@ for unit in sshd vmtoolsd vmware-vmblock-fuse vboxservice hv_fcopy_daemon hv_kvp
     rm -f "/etc/systemd/system/multi-user.target.wants/${unit}.service"
 done
 
+# --- DrOS's own packages (branding, DRO-BS, ...) update from the [dros] repository ---
+# Unsigned for now (served over HTTPS from GitHub); switch to "SigLevel = Required" and add a
+# dros-keyring package once CI signs the repository.
+if ! grep -q '^\[dros\]' /etc/pacman.conf; then
+    sed -i '/^\[core\]/i [dros]\nSigLevel = Optional TrustAll\nServer = https://github.com/indicouchcoding/dros/releases/download/repo\n' /etc/pacman.conf
+    say "added the [dros] repository"
+fi
+
 # --- pacman keyring: the live ISO kept it in memory, so build a real one ---
 if [[ ! -s /etc/pacman.d/gnupg/pubring.gpg && ! -s /etc/pacman.d/gnupg/pubring.kbx ]]; then
     pacman-key --init && pacman-key --populate archlinux && say "pacman keyring ready"

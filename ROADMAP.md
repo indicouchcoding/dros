@@ -20,7 +20,7 @@
 - [ ] DroTV (decision pending: ship without the third-party "Watch providers" feature)
 - [ ] DRO-Sidian: build as an original app (no code yet)
 - [ ] Pin the other DRO apps to the taskbar as they land
-- [ ] "Welcome to DrOS" first-run app
+- [x] "Welcome to DrOS" first-login app: updates, apps, personalize, DRO-BS, Claude (claude.ai + Claude Code via Anthropic's official installer), Install DrOS on the live ISO
 
 ## v0.3 — Installer
 - [x] Calamares 3.4 installer (AUR, prebuilt in CI) with DrOS branding: logo, space sidebar, 5-slide slideshow
@@ -28,11 +28,12 @@
 - [x] GRUB (UEFI + BIOS), plymouth boot screen carried over, optional LUKS1 encryption
 - [x] Full install verified in VirtualBox (UEFI): GRUB, boot screen, login, DRO-BS, installer removed
 - [ ] BIOS install test
-- [ ] Bootloader branding on installed systems (systemd-boot or GRUB theme)
+- [x] Space-themed GRUB menu (dros-grub-theme), entries named "DrOS"
 
 ## v1.0 — Real distribution
-- [ ] Host the `[dros]` repo online (GitHub Releases, S3/R2 or a VPS) so installed systems get updates
-- [ ] Package signing: GPG key + `dros-keyring` package; drop `SigLevel = Optional TrustAll`
+- [x] `[dros]` repo published to the GitHub Release "repo" by every main build; installed systems use it
+- [ ] Make indicouchcoding/dros public (needed for installed systems to reach the repo)
+- [ ] Package signing: add a `DROS_SIGNING_KEY` Actions secret (CI already signs when it exists), then a `dros-keyring` package and `SigLevel = Required`
 - [ ] CI that builds the ISO on every tagged release (GitHub Actions, Arch container)
 - [ ] Website + download page, checksums and signatures for each ISO
 - [ ] Trademark check: "Arch Linux" name/logo must not be used for DrOS itself;
@@ -50,4 +51,5 @@
 | Typeface | Outfit (wordmark), Inter (UI), JetBrains Mono (mono) | |
 | Packaging | Own `[dros]` pacman repo | Same model as EndeavourOS/Manjaro; updates flow through pacman |
 | Heavy apps | Built once by CI, published as `pkg-*` releases, downloaded by the ISO build | Keeps ISO builds ~30 min |
+| Claude on DrOS | Welcome app shortcuts: claude.ai and Claude Code's official installer | Anthropic's desktop app supports Ubuntu/Debian only; on Arch its docs point to the CLI |
 | DRO-BS on Linux | Mbed TLS 3 (`mbedtls3`), no browser source, VLC, AJA or WebRTC for now | Arch ships Mbed TLS 4; CEF and the rest add weight |

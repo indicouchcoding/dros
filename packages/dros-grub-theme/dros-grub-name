@@ -1,0 +1,5 @@
+#!/bin/sh
+f=/etc/grub.d/10_linux
+# shellcheck disable=SC2016  # the ${GRUB_DISTRIBUTOR} text is matched literally
+[ -f "$f" ] && sed -i 's/OS="${GRUB_DISTRIBUTOR} Linux"/OS="${GRUB_DISTRIBUTOR}"/' "$f"
+exit 0

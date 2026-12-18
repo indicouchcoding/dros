@@ -170,6 +170,9 @@ ttf-jetbrains-mono
 dros-branding
 dros-plymouth
 plymouth
+dros-grub-theme
+dros-welcome
+pyside6
 
 # ---- Installer (live only; it removes itself from installed systems) ----
 calamares

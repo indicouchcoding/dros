@@ -1,0 +1,21 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-grub-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DrOS boot menu: space-themed GRUB theme with the Crystal Orbit logo"
+arch=('any')
+url="https://github.com/indicouchcoding/dros"
+license=('GPL-3.0-or-later' 'OFL-1.1')
+depends=('grub')
+install=dros-grub-theme.install
+# Art comes from branding/render.py. The .pf2 fonts are Inter (OFL), made with:
+#   grub-mkfont -n DrOS -s 24 -r 0x20-0x7E,0xA0-0xFF,0x2022-0x2022,0x2190-0x2193 Inter-Regular.ttf
+#   (and -n DrOSBold for SemiBold, -s 16 for the small labels)
+
+package() {
+    install -d "$pkgdir/usr/share/grub/themes/dros"
+    cp -R "$startdir/theme/." "$pkgdir/usr/share/grub/themes/dros/"
+    find "$pkgdir/usr/share/grub/themes/dros" -type f -exec chmod 644 {} +
+    install -Dm644 "$startdir/dros-grub-name.hook" "$pkgdir/usr/share/libalpm/hooks/dros-grub-name.hook"
+    install -Dm755 "$startdir/dros-grub-name" "$pkgdir/usr/share/libalpm/scripts/dros-grub-name"
+}

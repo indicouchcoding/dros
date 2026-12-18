@@ -1,0 +1,12 @@
+# GRUB names Linux entries "<distributor> Linux". DrOS wants plain "DrOS", so re-apply
+# the change whenever the grub package rewrites /etc/grub.d/10_linux.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = etc/grub.d/10_linux
+
+[Action]
+Description = Naming GRUB entries "DrOS"...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/dros-grub-name

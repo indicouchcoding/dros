@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to DrOS
+Exec=dros-welcome
+Icon=dros
+Terminal=false
+NoDisplay=true
+# Shown at login until the user unticks "Show this at login" (stored in ~/.config/dros-welcomerc).
+X-KDE-autostart-condition=dros-welcomerc:General:ShowAtLogin:true
+X-KDE-autostart-phase=2

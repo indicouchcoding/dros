@@ -1,0 +1,20 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-welcome
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Welcome to DrOS: first-login tour with shortcuts to updates, apps, DRO-BS and Claude"
+arch=('any')
+url="https://github.com/indicouchcoding/dros"
+license=('GPL-3.0-or-later' 'OFL-1.1')
+depends=('python' 'pyside6' 'qt6-declarative' 'konsole' 'curl')
+optdepends=('discover: updates and app store' 'dro-bs: streaming and recording')
+
+package() {
+    install -d "$pkgdir/usr/lib/dros-welcome"
+    install -m644 "$startdir"/app/{main.qml,logo.png,welcome-bg.png,Outfit-Bold.ttf,OFL-Outfit.txt} "$pkgdir/usr/lib/dros-welcome/"
+    install -m755 "$startdir/app/dros-welcome.py" "$pkgdir/usr/lib/dros-welcome/dros-welcome.py"
+    install -Dm755 "$startdir/dros-welcome" "$pkgdir/usr/bin/dros-welcome"
+    install -Dm644 "$startdir/dros-welcome.desktop" "$pkgdir/usr/share/applications/dros-welcome.desktop"
+    install -Dm644 "$startdir/dros-welcome-autostart.desktop" "$pkgdir/etc/xdg/autostart/dros-welcome.desktop"
+    install -Dm644 "$startdir/dros-local-bin.sh" "$pkgdir/etc/profile.d/dros-local-bin.sh"
+}

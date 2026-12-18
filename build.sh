@@ -30,7 +30,7 @@ run_in_container() {
     # --privileged: mkarchiso needs loop devices and mounts.
     "$engine" run --rm --privileged \
         -v "$ROOT":/dros \
-        -e OUT=/dros/out -e WORK=/tmp/dros-work \
+        -e OUT=/dros/out -e WORK=/tmp/dros-work -e EXPORT_REPO \
         archlinux:latest \
         bash -c 'pacman -Syu --noconfirm --needed archiso base-devel git sudo && /dros/build.sh'
 }
@@ -113,6 +113,10 @@ build_packages() {
     done
     (( built > 0 )) || die "No packages were built."
     repo-add -q "$REPO/dros.db.tar.gz" "$REPO"/*.pkg.tar.zst
+    if [[ -n "${EXPORT_REPO:-}" ]]; then         # CI publishes these for installed systems
+        mkdir -p "$OUT/repo"
+        cp "$REPO"/*.pkg.tar.zst "$OUT/repo/"
+    fi
 }
 
 prepare_profile() {

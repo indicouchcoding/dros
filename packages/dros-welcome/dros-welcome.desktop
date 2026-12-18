@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to DrOS
+Comment=Get started with DrOS: updates, apps, DRO-BS and Claude
+Exec=dros-welcome
+Icon=dros
+Terminal=false
+Categories=System;
+Keywords=welcome;start;tour;help;claude;

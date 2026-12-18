@@ -1,0 +1,50 @@
+# DrOS GRUB theme: the boot menu on installed systems.
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#0B1630"
+terminal-font: "DrOS Regular 16"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
+
++ boot_menu {
+    left = 33%
+    top = 46%
+    width = 34%
+    height = 26%
+    item_font = "DrOS Regular 24"
+    item_color = "#C9D1F0"
+    selected_item_font = "DrOSBold Regular 24"
+    selected_item_color = "#FFFFFF"
+    item_height = 56
+    item_padding = 12
+    item_spacing = 10
+    icon_width = 36
+    icon_height = 36
+    item_icon_space = 14
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ label {
+    left = 0
+    top = 80%
+    width = 100%
+    align = "center"
+    color = "#7F89B3"
+    font = "DrOS Regular 16"
+    text = "↑ ↓ to choose   •   Enter to start   •   E to edit"
+}
+
++ label {
+    id = "__timeout__"
+    left = 0
+    top = 84%
+    width = 100%
+    align = "center"
+    color = "#A9B3DA"
+    font = "DrOS Regular 16"
+    text = "Starting in %d seconds"
+}
