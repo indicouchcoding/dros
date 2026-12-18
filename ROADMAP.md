@@ -58,3 +58,9 @@
 | Website | Static site on GitHub Pages at dros.indicouch.store; ISOs on Cloudflare R2 at downloads.indicouch.store | Free tier, no download fees, no 2 GB cap; SourceForge's phone check failed |
 | Claude on DrOS | Welcome app shortcuts: claude.ai and Claude Code's official installer | Anthropic's desktop app supports Ubuntu/Debian only; on Arch its docs point to the CLI |
 | DRO-BS on Linux | Mbed TLS 3 (`mbedtls3`), no browser source, VLC, AJA or WebRTC for now | Arch ships Mbed TLS 4; CEF and the rest add weight |
+
+## Next session (Sunday) — where to start
+Main inspirations: **SteamOS** and **Windows 7**.
+1. **Ease of use on the level of Windows**, so new, less tech-savvy users have a solid chance.
+2. **More default apps out of the box**: Steam, Discord and other gaming/streaming programs.
+3. **Customization, personality and other quality-of-life features.**
