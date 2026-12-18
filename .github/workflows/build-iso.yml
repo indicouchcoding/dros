@@ -100,14 +100,13 @@ jobs:
           DROS_SIGNING_KEY: ${{ secrets.DROS_SIGNING_KEY }}
         run: ci/publish-repo.sh out/repo
 
-      # Version tags (v0.1.0, ...): sign the ISO and publish it (SourceForge when set up,
+      # Version tags (v0.1.0, ...): sign the ISO and publish it (Cloudflare R2 when set up,
       # otherwise split on the GitHub Release). The website then picks up release.json.
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
           DROS_SIGNING_KEY: ${{ secrets.DROS_SIGNING_KEY }}
-          SOURCEFORGE_SSH_KEY: ${{ secrets.SOURCEFORGE_SSH_KEY }}
-          SOURCEFORGE_PROJECT: ${{ vars.SOURCEFORGE_PROJECT }}
-          SOURCEFORGE_USER: ${{ vars.SOURCEFORGE_USER }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: ci/release.sh "out/${{ steps.iso.outputs.name }}" "$GITHUB_REF_NAME"
