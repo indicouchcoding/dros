@@ -100,22 +100,14 @@ jobs:
           DROS_SIGNING_KEY: ${{ secrets.DROS_SIGNING_KEY }}
         run: ci/publish-repo.sh out/repo
 
-      # Version tags (v0.1.0, ...): publish a GitHub Release.
-      # Release files are capped at 2 GB each, so bigger ISOs are split into parts.
+      # Version tags (v0.1.0, ...): sign the ISO and publish it (SourceForge when set up,
+      # otherwise split on the GitHub Release). The website then picks up release.json.
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          cd out
-          iso="${{ steps.iso.outputs.name }}"
-          files=("$iso.sha256")
-          if [ "$(stat -c %s "$iso")" -gt 2000000000 ]; then
-            split -b 1900M -d "$iso" "$iso.part"
-            files+=("$iso".part*)
-            notes="ISO is split into parts. Rejoin with: cat $iso.part* > $iso && sha256sum -c $iso.sha256"
-          else
-            files+=("$iso")
-            notes="Verify with: sha256sum -c $iso.sha256"
-          fi
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "DrOS $GITHUB_REF_NAME" --notes "$notes"
+          DROS_SIGNING_KEY: ${{ secrets.DROS_SIGNING_KEY }}
+          SOURCEFORGE_SSH_KEY: ${{ secrets.SOURCEFORGE_SSH_KEY }}
+          SOURCEFORGE_PROJECT: ${{ vars.SOURCEFORGE_PROJECT }}
+          SOURCEFORGE_USER: ${{ vars.SOURCEFORGE_USER }}
+        run: ci/release.sh "out/${{ steps.iso.outputs.name }}" "$GITHUB_REF_NAME"

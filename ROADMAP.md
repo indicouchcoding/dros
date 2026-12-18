@@ -35,7 +35,11 @@
 - [x] indicouchcoding/dros is public
 - [x] Signed packages: CI signs with the `DROS_SIGNING_KEY` secret; `dros-keyring` (key 343F 1789 … FC4A EFB1) + `SigLevel = Required` on new installs
 - [ ] CI that builds the ISO on every tagged release (GitHub Actions, Arch container)
-- [ ] Website + download page, checksums and signatures for each ISO
+- [x] Website at https://dros.indicouch.store (site/, GitHub Pages, Cloudflare DNS): landing page, download page, install guide
+- [x] Signed ISOs and release.json for the download page (ci/release.sh)
+- [ ] SourceForge project for ISO downloads (needs account; then repo variables SOURCEFORGE_PROJECT/USER + secret SOURCEFORGE_SSH_KEY)
+- [ ] First tagged release (v0.1.0)
+- [ ] Real desktop screenshots for the website
 - [ ] Trademark check: "Arch Linux" name/logo must not be used for DrOS itself;
       saying "based on Arch Linux" is fine
 
@@ -51,5 +55,6 @@
 | Typeface | Outfit (wordmark), Inter (UI), JetBrains Mono (mono) | |
 | Packaging | Own `[dros]` pacman repo | Same model as EndeavourOS/Manjaro; updates flow through pacman |
 | Heavy apps | Built once by CI, published as `pkg-*` releases, downloaded by the ISO build | Keeps ISO builds ~30 min |
+| Website | Static site on GitHub Pages at dros.indicouch.store; ISOs on SourceForge | Free, no 2 GB file cap, mirrors worldwide |
 | Claude on DrOS | Welcome app shortcuts: claude.ai and Claude Code's official installer | Anthropic's desktop app supports Ubuntu/Debian only; on Arch its docs point to the CLI |
 | DRO-BS on Linux | Mbed TLS 3 (`mbedtls3`), no browser source, VLC, AJA or WebRTC for now | Arch ships Mbed TLS 4; CEF and the rest add weight |
