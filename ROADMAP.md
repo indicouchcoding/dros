@@ -23,8 +23,10 @@
 - [ ] "Welcome to DrOS" first-run app
 
 ## v0.3 — Installer
-- [ ] Calamares installer with a DRO branding module (slideshow, colors, logo)
-- [ ] Installed system gets `dros-branding` + apps, no live-only config (autologin, NOPASSWD sudo)
+- [x] Calamares 3.4 installer (AUR, prebuilt in CI) with DrOS branding: logo, space sidebar, 5-slide slideshow
+- [x] Offline install: copies the live image, then strips live-only config (auto-login, live user, NOPASSWD sudo, empty root password, archiso services)
+- [x] GRUB (UEFI + BIOS), plymouth boot screen carried over, optional LUKS1 encryption
+- [ ] Verify a full install in VirtualBox (UEFI), then BIOS
 - [ ] Bootloader branding on installed systems (systemd-boot or GRUB theme)
 
 ## v1.0 — Real distribution
