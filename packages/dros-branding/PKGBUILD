@@ -1,8 +1,8 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-branding
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
-pkgdesc="DrOS identity: os-release, logo, wallpaper, KDE Plasma look and SDDM background"
+pkgdesc="DrOS identity: os-release, Crystal Orbit logo, space wallpaper, KDE Plasma look and SDDM background"
 arch=('any')
 url="https://example.com/dros"
 license=('GPL-2.0-or-later' 'CC-BY-SA-4.0')
@@ -25,7 +25,9 @@ package() {
     # Logo (LOGO=dros in os-release resolves through the icon theme)
     install -Dm644 "$f/dros.svg"              "$pkgdir/usr/share/icons/hicolor/scalable/apps/dros.svg"
     install -Dm644 "$f/dros.svg"              "$pkgdir/usr/share/pixmaps/dros.svg"
-    install -Dm644 "$f/dros-wordmark.svg"     "$pkgdir/usr/share/dros/dros-wordmark.svg"
+    install -Dm644 "$f/dros-app-icon.svg"     "$pkgdir/usr/share/icons/hicolor/scalable/apps/dros-app.svg"
+    install -Dm644 "$f/dros-mono-white.svg"   "$pkgdir/usr/share/dros/dros-mono-white.svg"
+    install -Dm644 "$f/dros-mono-dark.svg"    "$pkgdir/usr/share/dros/dros-mono-dark.svg"
 
     # Wallpaper (Plasma wallpaper package layout)
     install -Dm644 "$f/wallpaper-metadata.json" "$pkgdir/usr/share/wallpapers/DrOS/metadata.json"

@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""Render every DrOS brand asset from branding/palette.env.
+"""Render every DrOS brand asset from branding/palette.env and branding/logo.py.
 
-Outputs (all committed, so builds don't need Python):
-  packages/dros-branding/files/dros.svg            app/distro logo (square mark)
-  packages/dros-branding/files/dros-wordmark.svg   mark + "DrOS" wordmark
-  packages/dros-branding/files/wallpaper/*.png     Plasma + SDDM wallpaper
-  packages/dros-branding/files/DrOS.colors         KDE Plasma color scheme
-  iso/syslinux/splash.png                          BIOS boot menu background
+Outputs (all committed, so ISO builds don't need Python):
+  packages/dros-branding/files/
+      dros.svg, dros-mono-white.svg, dros-mono-dark.svg, dros-app-icon.svg   logo files
+      wallpaper/3840x2160.png, wallpaper/1920x1080.png                       space wallpaper
+      DrOS.colors                                                            KDE color scheme
+  packages/dros-plymouth/theme/*.png                                         boot animation layers
+  iso/syslinux/splash.png                                                    BIOS boot menu background
 
-Placeholder mark: a geometric "D" with an "O" dot in its counter.
-Swap in the real DRO logo by replacing MARK_SVG_PATH / draw_mark().
-
-Needs: pip install cairocffi
+Needs: pip install cairocffi cairosvg shapely
+Font:  branding/fonts/Outfit-Bold.ttf must be installed (e.g. copy to ~/.fonts and run fc-cache).
 """
+import io
 import math
 import pathlib
+import random
 import re
+import sys
 
 import cairocffi as cairo
+import cairosvg
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import logo  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "packages" / "dros-branding" / "files"
+BRAND = ROOT / "packages" / "dros-branding" / "files"
+PLY = ROOT / "packages" / "dros-plymouth" / "theme"
+WORDMARK_FONT = "Outfit"
 
 
 def load_palette():
@@ -46,115 +54,201 @@ def mix(a, b, t):
     return "#" + "".join(f"{round((x + (y - x) * t) * 255):02X}" for x, y in zip(ra, rb))
 
 
-# ---- the mark, in a 0..1 unit box ---------------------------------------
-# Outer D: bar on the left, semicircular bowl (centre .5,.5 r .38).
-# Counter: inner semicircle r .18. Dot: r .075 in the counter.
-MARK_SVG_PATH = (
-    "M0.16 0.12 H0.5 A0.38 0.38 0 0 1 0.5 0.88 H0.16 Z "
-    "M0.36 0.32 H0.5 A0.18 0.18 0 0 1 0.5 0.68 H0.36 Z"
-)
+def svg_surface(svg, size):
+    """Rasterise an SVG string to a cairo ImageSurface of size x size."""
+    png = cairosvg.svg2png(bytestring=svg.encode(), output_width=size, output_height=size)
+    return cairo.ImageSurface.create_from_png(io.BytesIO(png))
 
 
-def draw_mark(ctx, x, y, size, c1, c2, alpha=1.0, dot=True):
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.scale(size, size)
-    ctx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
-    ctx.move_to(0.16, 0.12)
-    ctx.line_to(0.5, 0.12)
-    ctx.arc(0.5, 0.5, 0.38, -math.pi / 2, math.pi / 2)
-    ctx.line_to(0.16, 0.88)
-    ctx.close_path()
-    ctx.move_to(0.36, 0.32)
-    ctx.line_to(0.5, 0.32)
-    ctx.arc(0.5, 0.5, 0.18, -math.pi / 2, math.pi / 2)
-    ctx.line_to(0.36, 0.68)
-    ctx.close_path()
-    g = cairo.LinearGradient(0.16, 0.12, 0.88, 0.88)
-    g.add_color_stop_rgba(0, *rgb(c1), alpha)
-    g.add_color_stop_rgba(1, *rgb(c2), alpha)
+# ---------------------------------------------------------------- space ---
+def space(ctx, w, h, p, seed=11, star_density=1.0):
+    """Deep-space backdrop: gradient, nebula glows, starfield."""
+    g = cairo.RadialGradient(0.28 * w, 0.18 * h, 0, 0.5 * w, 0.5 * h, 0.95 * max(w, h))
+    g.add_color_stop_rgb(0, *rgb(mix(p["DRO_NEBULA"], p["DRO_INK"], 0.35)))
+    g.add_color_stop_rgb(0.45, *rgb(p["DRO_INK"]))
+    g.add_color_stop_rgb(1, *rgb(mix(p["DRO_INK"], "#000000", 0.55)))
     ctx.set_source(g)
-    ctx.fill()
-    if dot:
-        ctx.arc(0.5, 0.5, 0.075, 0, 2 * math.pi)
-        ctx.set_source_rgba(*rgb(c2), alpha)
-        ctx.fill()
-    ctx.restore()
-
-
-def svg_mark(p):
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" width="256" height="256">
-  <defs>
-    <linearGradient id="g" x1="0.16" y1="0.12" x2="0.88" y2="0.88" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="{p['DRO_ACCENT']}"/><stop offset="1" stop-color="{p['DRO_ACCENT_2']}"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#g)" fill-rule="evenodd" d="{MARK_SVG_PATH}"/>
-  <circle cx="0.5" cy="0.5" r="0.075" fill="{p['DRO_ACCENT_2']}"/>
-</svg>
-"""
-
-
-def svg_wordmark(p):
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 1" width="640" height="160">
-  <defs>
-    <linearGradient id="g" x1="0.16" y1="0.12" x2="0.88" y2="0.88" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="{p['DRO_ACCENT']}"/><stop offset="1" stop-color="{p['DRO_ACCENT_2']}"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#g)" fill-rule="evenodd" d="{MARK_SVG_PATH}"/>
-  <circle cx="0.5" cy="0.5" r="0.075" fill="{p['DRO_ACCENT_2']}"/>
-  <text x="1.08" y="0.74" font-family="Inter, 'Noto Sans', sans-serif" font-weight="700"
-        font-size="0.62" letter-spacing="-0.02" fill="{p['DRO_TEXT']}">{p['DRO_NAME']}</text>
-</svg>
-"""
-
-
-def backdrop(ctx, w, h, p):
-    ctx.set_source_rgb(*rgb(p["DRO_INK"]))
     ctx.paint()
     for cx, cy, r, col, a in (
-        (0.12 * w, 1.05 * h, 0.75 * w, p["DRO_ACCENT"], 0.55),
-        (0.95 * w, -0.1 * h, 0.6 * w, p["DRO_ACCENT_2"], 0.30),
-        (0.70 * w, 0.85 * h, 0.35 * w, p["DRO_ACCENT"], 0.18),
+        (0.18, 0.22, 0.55, p["DRO_NEBULA"], 0.55),
+        (0.82, 0.86, 0.50, p["DRO_ACCENT_2"], 0.16),
+        (0.62, 0.30, 0.38, p["DRO_ACCENT"], 0.16),
+        (0.05, 0.95, 0.40, p["DRO_ACCENT"], 0.12),
     ):
-        g = cairo.RadialGradient(cx, cy, 0, cx, cy, r)
-        g.add_color_stop_rgba(0, *rgb(col), a)
-        g.add_color_stop_rgba(1, *rgb(col), 0)
-        ctx.set_source(g)
+        rg = cairo.RadialGradient(cx * w, cy * h, 0, cx * w, cy * h, r * w)
+        rg.add_color_stop_rgba(0, *rgb(col), a)
+        rg.add_color_stop_rgba(1, *rgb(col), 0)
+        ctx.set_source(rg)
         ctx.paint()
+    rnd = random.Random(seed)
+    scale = w / 1920
+    n = int(1100 * (w * h) / (1920 * 1080) * star_density / max(1, scale))
+    for _ in range(n):
+        x, y = rnd.uniform(0, w), rnd.uniform(0, h)
+        r = rnd.choice((0.5, 0.6, 0.7, 0.8, 1.0, 1.2)) * scale
+        a = rnd.uniform(0.25, 0.9)
+        tint = rnd.choice(("#FFFFFF", "#FFFFFF", "#FFFFFF", p["DRO_ICE"], "#FFE9C7"))
+        ctx.arc(x, y, r, 0, 2 * math.pi)
+        ctx.set_source_rgba(*rgb(tint), a)
+        ctx.fill()
+    for _ in range(int(9 * star_density)):   # a few bright stars with glints
+        x, y = rnd.uniform(0, w), rnd.uniform(0, h)
+        s = rnd.uniform(2.5, 5.5) * scale
+        glow = cairo.RadialGradient(x, y, 0, x, y, s * 2.2)
+        glow.add_color_stop_rgba(0, 1, 1, 1, 0.55)
+        glow.add_color_stop_rgba(1, 1, 1, 1, 0)
+        ctx.set_source(glow)
+        ctx.arc(x, y, s * 2.2, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.set_source_rgba(1, 1, 1, 0.8)
+        ctx.set_line_width(0.8 * scale)
+        ctx.move_to(x - s, y); ctx.line_to(x + s, y)
+        ctx.move_to(x, y - s); ctx.line_to(x, y + s)
+        ctx.stroke()
+
+
+def orbit_motif(ctx, w, h, p):
+    """A huge, faint orbit with a glowing moon: the logo's ring, scaled up to the sky."""
+    cx, cy, rx, ry, rot = 0.66 * w, 0.62 * h, 0.62 * w, 0.17 * w, math.radians(-16)
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(rot)
+    ctx.scale(rx, ry)
+    ctx.arc(0, 0, 1, 0, 2 * math.pi)
+    ctx.restore()
+    lg = cairo.LinearGradient(cx - rx, 0, cx + rx, 0)
+    lg.add_color_stop_rgba(0, *rgb(p["DRO_COMET"]), 0.10)
+    lg.add_color_stop_rgba(0.5, *rgb(p["DRO_ACCENT_2"]), 0.32)
+    lg.add_color_stop_rgba(1, *rgb(p["DRO_ACCENT"]), 0.30)
+    ctx.set_source(lg)
+    ctx.set_line_width(3 * w / 3840)
+    ctx.stroke()
+    t = math.radians(232)
+    mx, my = rx * math.cos(t), ry * math.sin(t)
+    x = cx + mx * math.cos(rot) - my * math.sin(rot)
+    y = cy + mx * math.sin(rot) + my * math.cos(rot)
+    r = 9 * w / 3840
+    glow = cairo.RadialGradient(x, y, 0, x, y, r * 6)
+    glow.add_color_stop_rgba(0, *rgb(p["DRO_COMET"]), 0.5)
+    glow.add_color_stop_rgba(1, *rgb(p["DRO_COMET"]), 0)
+    ctx.set_source(glow)
+    ctx.arc(x, y, r * 6, 0, 2 * math.pi)
+    ctx.fill()
+    ctx.set_source_rgb(*rgb("#EFFFD9"))
+    ctx.arc(x, y, r, 0, 2 * math.pi)
+    ctx.fill()
 
 
 def wallpaper(w, h, p, path):
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
     ctx = cairo.Context(s)
-    backdrop(ctx, w, h, p)
-    size = 0.9 * h
-    draw_mark(ctx, w - 1.0 * size, 0.5 * h - 0.5 * size, size,
-              p["DRO_ACCENT"], p["DRO_ACCENT_2"], alpha=0.10, dot=False)
+    space(ctx, w, h, p)
+    orbit_motif(ctx, w, h, p)
     path.parent.mkdir(parents=True, exist_ok=True)
     s.write_to_png(str(path))
 
 
+def wordmark(ctx, text, x, y, size, color):
+    ctx.select_font_face(WORDMARK_FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(size)
+    ctx.set_source_rgb(*rgb(color))
+    ctx.move_to(x, y)
+    ctx.show_text(text)
+
+
 def splash(p, path):
+    """syslinux (BIOS) menu background, 640x480. The menu text sits in the lower half."""
     w, h = 640, 480
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
     ctx = cairo.Context(s)
-    backdrop(ctx, w, h, p)
-    draw_mark(ctx, 40, 28, 64, p["DRO_ACCENT"], p["DRO_ACCENT_2"])
-    ctx.select_font_face("Inter", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    ctx.set_font_size(34)
-    ctx.set_source_rgb(*rgb(p["DRO_TEXT"]))
-    ctx.move_to(112, 72)
-    ctx.show_text(p["DRO_NAME"])
+    space(ctx, w, h, p, seed=3, star_density=0.7)
+    ctx.set_source_surface(svg_surface(logo.mark_color("sp"), 96), 34, 22)
+    ctx.paint()
+    wordmark(ctx, p["DRO_NAME"], 138, 86, 44, p["DRO_TEXT"])
     s.write_to_png(str(path))
 
 
+# --------------------------------------------------------------- plymouth --
+def capsule(c, x, y, w, h):
+    r = h / 2
+    c.new_path()
+    c.arc(x + r, y + r, r, math.pi / 2, 3 * math.pi / 2)
+    c.arc(x + w - r, y + r, r, -math.pi / 2, math.pi / 2)
+    c.close_path()
+
+
+def plymouth(p):
+    """Layers for the boot animation, drawn at 2x (the script scales them to the screen)."""
+    PLY.mkdir(parents=True, exist_ok=True)
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, 1920, 1080)
+    space(cairo.Context(s), 1920, 1080, p, seed=5, star_density=0.8)
+    s.write_to_png(str(PLY / "background.png"))
+
+    for name, svg in logo.pieces().items():
+        if name != "moon":
+            svg_surface(svg, 480).write_to_png(str(PLY / f"{name}.png"))
+
+    # moon: a small glowing body (2x); the script moves it along the orbit
+    ms = cairo.ImageSurface(cairo.FORMAT_ARGB32, 72, 72)
+    c = cairo.Context(ms)
+    glow = cairo.RadialGradient(36, 36, 0, 36, 36, 36)
+    glow.add_color_stop_rgba(0, *rgb(p["DRO_COMET"]), 0.6)
+    glow.add_color_stop_rgba(1, *rgb(p["DRO_COMET"]), 0)
+    c.set_source(glow); c.arc(36, 36, 36, 0, 2 * math.pi); c.fill()
+    c.set_source_rgb(*rgb("#E9FFD0")); c.arc(36, 36, 17, 0, 2 * math.pi); c.fill()
+    c.set_source_rgb(1, 1, 1); c.arc(31.5, 31, 6, 0, 2 * math.pi); c.fill()
+    ms.write_to_png(str(PLY / "moon.png"))
+
+    # wordmark (2x)
+    ws = cairo.ImageSurface(cairo.FORMAT_ARGB32, 360, 120)
+    c = cairo.Context(ws)
+    c.select_font_face(WORDMARK_FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(104)
+    ext = c.text_extents(p["DRO_NAME"])
+    wordmark(c, p["DRO_NAME"], (360 - ext[2]) / 2 - ext[0], 92, 104, p["DRO_TEXT"])
+    ws.write_to_png(str(PLY / "wordmark.png"))
+
+    # XP/7-style progress track: a glossy glass capsule (2x)
+    tw, th = 440, 44
+    ts = cairo.ImageSurface(cairo.FORMAT_ARGB32, tw, th)
+    c = cairo.Context(ts)
+    capsule(c, 1, 1, tw - 2, th - 2)
+    bg = cairo.LinearGradient(0, 0, 0, th)
+    bg.add_color_stop_rgba(0, *rgb("#1A2550"), 0.95)
+    bg.add_color_stop_rgba(1, *rgb("#070C22"), 0.95)
+    c.set_source(bg); c.fill_preserve()
+    c.set_source_rgba(*rgb("#9AA9E8"), 0.55); c.set_line_width(2); c.stroke()
+    capsule(c, 6, 4, tw - 12, th / 2 - 4)
+    gl = cairo.LinearGradient(0, 4, 0, th / 2)
+    gl.add_color_stop_rgba(0, 1, 1, 1, 0.18)
+    gl.add_color_stop_rgba(1, 1, 1, 1, 0.02)
+    c.set_source(gl); c.fill()
+    ts.write_to_png(str(PLY / "bar-track.png"))
+
+    # one glowing block (2x); three of them travel through the track, like XP's loader
+    bw, bh, r = 36, 26, 6
+    bs = cairo.ImageSurface(cairo.FORMAT_ARGB32, bw, bh)
+    c = cairo.Context(bs)
+    c.new_path()
+    c.arc(r, r, r, math.pi, 1.5 * math.pi); c.arc(bw - r, r, r, 1.5 * math.pi, 0)
+    c.arc(bw - r, bh - r, r, 0, 0.5 * math.pi); c.arc(r, bh - r, r, 0.5 * math.pi, math.pi)
+    c.close_path()
+    fg = cairo.LinearGradient(0, 0, 0, bh)
+    fg.add_color_stop_rgb(0, *rgb(p["DRO_ICE"]))
+    fg.add_color_stop_rgb(0.5, *rgb(p["DRO_ACCENT_2"]))
+    fg.add_color_stop_rgb(1, *rgb(p["DRO_ACCENT"]))
+    c.set_source(fg); c.fill()
+    c.rectangle(3, 3, bw - 6, bh / 2 - 3)
+    c.set_source_rgba(1, 1, 1, 0.45); c.fill()
+    bs.write_to_png(str(PLY / "bar-block.png"))
+
+
+# ------------------------------------------------------------------ KDE ----
 def kde_colors(p):
     ink, surf, surf2 = p["DRO_INK"], p["DRO_SURFACE"], p["DRO_SURFACE_2"]
     text, dim, acc, acc2 = p["DRO_TEXT"], p["DRO_TEXT_DIM"], p["DRO_ACCENT"], p["DRO_ACCENT_2"]
     common_fg = {
-        "ForegroundActive": acc2, "ForegroundInactive": dim, "ForegroundLink": acc2,
+        "ForegroundActive": acc2, "ForegroundInactive": dim, "ForegroundLink": mix(acc, p["DRO_ICE"], 0.5),
         "ForegroundNegative": "#F05A6E", "ForegroundNeutral": "#F5B84A",
         "ForegroundNormal": text, "ForegroundPositive": "#3DD68C", "ForegroundVisited": mix(acc, text, 0.35),
         "DecorationFocus": acc, "DecorationHover": mix(acc, acc2, 0.5),
@@ -186,14 +280,17 @@ def kde_colors(p):
 
 def main():
     p = load_palette()
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "dros.svg").write_text(svg_mark(p))
-    (OUT / "dros-wordmark.svg").write_text(svg_wordmark(p))
-    (OUT / "DrOS.colors").write_text(kde_colors(p))
+    BRAND.mkdir(parents=True, exist_ok=True)
+    (BRAND / "dros.svg").write_text(logo.mark_color("x"))
+    (BRAND / "dros-mono-white.svg").write_text(logo.mark_mono("#FFFFFF", "w"))
+    (BRAND / "dros-mono-dark.svg").write_text(logo.mark_mono(p["DRO_INK"], "b"))
+    (BRAND / "dros-app-icon.svg").write_text(logo.app_icon(512))
+    (BRAND / "DrOS.colors").write_text(kde_colors(p))
     for w, h in ((3840, 2160), (1920, 1080)):
-        wallpaper(w, h, p, OUT / "wallpaper" / f"{w}x{h}.png")
+        wallpaper(w, h, p, BRAND / "wallpaper" / f"{w}x{h}.png")
     splash(p, ROOT / "iso" / "syslinux" / "splash.png")
-    print("rendered brand assets into", OUT)
+    plymouth(p)
+    print("rendered brand assets")
 
 
 if __name__ == "__main__":

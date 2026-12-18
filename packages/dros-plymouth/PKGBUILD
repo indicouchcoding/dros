@@ -1,0 +1,17 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-plymouth
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DrOS boot screen: the Crystal Orbit logo in motion above an XP/7-style loading bar"
+arch=('any')
+url="https://example.com/dros"
+license=('GPL-2.0-or-later')
+depends=('plymouth')
+install=dros-plymouth.install
+# Theme files live next to this PKGBUILD (see theme/); images come from branding/render.py.
+
+package() {
+    local dest="$pkgdir/usr/share/plymouth/themes/dros"
+    install -d "$dest"
+    install -m644 "$startdir"/theme/* "$dest/"
+}

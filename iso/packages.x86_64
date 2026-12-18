@@ -168,6 +168,8 @@ ttf-jetbrains-mono
 
 # ---- DrOS ([dros] repo, built from ../packages) ----
 dros-branding
+dros-plymouth
+plymouth
 
 # DRO ecosystem apps — uncomment as each PKGBUILD gets a real source:
 #dro-bs

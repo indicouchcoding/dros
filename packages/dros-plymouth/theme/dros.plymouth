@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=DrOS
+Description=DrOS boot screen: Crystal Orbit with an XP/7-style loading bar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dros
+ScriptFile=/usr/share/plymouth/themes/dros/dros.script

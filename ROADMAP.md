@@ -7,8 +7,10 @@
 - [x] Local `[dros]` package repo built by `build.sh`
 - [x] Package skeletons for DRO-BS, DroTV, DroTube
 - [x] First real build (GitHub Actions) + UEFI boot test in VirtualBox — desktop, autologin, wallpaper OK
-- [ ] BIOS boot test; Plasma start button uses the DrOS logo
-- [ ] Swap placeholder palette and mark for the real DRO brand assets
+- [ ] BIOS boot test
+- [ ] Verify in VM: boot screen, DrOS start button
+- [x] Logo v1 "Crystal Orbit" + space palette, space wallpaper, branded boot menu
+- [x] Boot screen (Plymouth): orbiting moon + XP/7-style loading bar
 
 ## v0.2 — DRO apps on board
 - [ ] Package DRO-BS, DroTV, DroTube (need: source/release URL, tech stack, icons)
@@ -18,7 +20,7 @@
 ## v0.3 — Installer
 - [ ] Calamares installer with a DRO branding module (slideshow, colors, logo)
 - [ ] Installed system gets `dros-branding` + apps, no live-only config (autologin, NOPASSWD sudo)
-- [ ] Bootloader branding on installed systems (systemd-boot or GRUB theme), Plymouth boot splash
+- [ ] Bootloader branding on installed systems (systemd-boot or GRUB theme)
 
 ## v1.0 — Real distribution
 - [ ] Host the `[dros]` repo online (GitHub Releases, S3/R2 or a VPS) so installed systems get updates
@@ -35,5 +37,7 @@
 | Desktop | KDE Plasma 6 (Wayland) | Most brandable desktop; color schemes, look-and-feel packages |
 | Login | SDDM (Breeze theme, DrOS background) | Plasma default |
 | Networking | NetworkManager | Desktop-friendly; replaces releng's systemd-networkd + iwd |
-| Typeface | Inter (UI), JetBrains Mono (mono) | Placeholders until the DRO type system is set |
+| Logo | Crystal Orbit: faceted crystal, orbiting ring and moon | A symbol of our own; Windows 7-era gloss without Microsoft's marks; animates naturally |
+| Theme | Space: Deep Space, Nebula, Cobalt, Ice, Aurora, Comet | Fits the orbit logo and the "new era" story |
+| Typeface | Outfit (wordmark), Inter (UI), JetBrains Mono (mono) | |
 | Packaging | Own `[dros]` pacman repo | Same model as EndeavourOS/Manjaro; updates flow through pacman |

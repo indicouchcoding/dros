@@ -1,4 +1,4 @@
-# Layouts, splash and lock screen fall back to Breeze; only the brand bits differ.
+# Panel layout: contents/layouts. Splash and lock screen fall back to Breeze.
 [kdeglobals][General]
 ColorScheme=DrOS
 

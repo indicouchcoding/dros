@@ -1,0 +1,139 @@
+# DrOS boot screen: the Crystal Orbit logo with its moon in orbit,
+# above a glossy XP/7-style loading bar. Images are drawn at 2x and scaled here.
+
+Window.SetBackgroundTopColor(0.07, 0.08, 0.24);
+Window.SetBackgroundBottomColor(0.02, 0.03, 0.09);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+U = H / 1080;
+S = U / 2;
+
+fun load(name) {
+    img = Image(name);
+    return img.Scale(img.GetWidth() * S, img.GetHeight() * S);
+}
+
+background = Sprite(Image("background.png").Scale(W, H));
+background.SetZ(-100);
+
+# ---- logo: back half of the ring, crystal, front half of the ring, moon ----
+LOGO = 240 * U;
+lx = W / 2 - LOGO / 2;
+ly = H / 2 - LOGO / 2 - 70 * U;
+
+ring_back = Sprite(load("ring-back.png"));
+ring_back.SetPosition(lx, ly, 10);
+crystal = Sprite(load("crystal.png"));
+crystal.SetPosition(lx, ly, 20);
+ring_front = Sprite(load("ring-front.png"));
+ring_front.SetPosition(lx, ly, 30);
+
+moon_image = load("moon.png");
+moon = Sprite(moon_image);
+MOON = moon_image.GetWidth();
+
+wordmark_image = load("wordmark.png");
+wordmark = Sprite(wordmark_image);
+WORD_Y = ly + LOGO * 0.80;
+wordmark.SetPosition(W / 2 - wordmark_image.GetWidth() / 2, WORD_Y, 20);
+
+# ---- loading bar: three glowing blocks travel through a glass track ----
+track_image = load("bar-track.png");
+TW = track_image.GetWidth();
+TH = track_image.GetHeight();
+tx = W / 2 - TW / 2;
+ty = WORD_Y + wordmark_image.GetHeight() + 30 * U;
+track = Sprite(track_image);
+track.SetPosition(tx, ty, 20);
+
+block_image = load("bar-block.png");
+BW = block_image.GetWidth();
+BH = block_image.GetHeight();
+STEP = BW + 5 * U;
+for (i = 0; i < 3; i++) {
+    blocks[i] = Sprite(block_image);
+    blocks[i].SetPosition(tx, ty + (TH - BH) / 2, 25);
+    blocks[i].SetOpacity(0);
+}
+
+# orbit of the moon, in the logo's own 100x100 units
+ROT = -16 * Math.Pi / 180;
+COSR = Math.Cos(ROT);
+SINR = Math.Sin(ROT);
+EDGE = 10 * U;
+FADE = 14 * U;
+SPAN = TW + 3 * STEP;
+frame = 0;
+
+fun clamp01(v) {
+    return Math.Max(0, Math.Min(1, v));
+}
+
+fun refresh() {
+    global.frame = global.frame + 1;
+
+    # fade the logo in over the first second
+    appear = clamp01(global.frame / 45);
+    ring_back.SetOpacity(appear);
+    crystal.SetOpacity(appear);
+    ring_front.SetOpacity(appear);
+    wordmark.SetOpacity(appear);
+    track.SetOpacity(appear);
+
+    # the moon circles the crystal: in front of it on the lower half, behind it on the upper half
+    a = global.frame * 0.035;
+    ex = 44 * Math.Cos(a);
+    ey = 13 * Math.Sin(a);
+    ux = 50 + ex * COSR - ey * SINR;
+    uy = 53 + ex * SINR + ey * COSR;
+    moon.SetX(lx + ux * LOGO / 100 - MOON / 2);
+    moon.SetY(ly + uy * LOGO / 100 - MOON / 2);
+    if (Math.Sin(a) > 0) moon.SetZ(35);
+    else moon.SetZ(15);
+    moon.SetOpacity(appear);
+
+    # the blocks sweep left to right and wrap around, fading at the track's ends
+    pos = global.frame * 3.4 * U;
+    head = pos - Math.Int(pos / SPAN) * SPAN;
+    for (i = 0; i < 3; i++) {
+        x = tx - BW + head - i * STEP;
+        o = Math.Min((x - (tx + EDGE)) / FADE, ((tx + TW - EDGE - BW) - x) / FADE);
+        blocks[i].SetX(x);
+        blocks[i].SetOpacity(clamp01(o) * appear);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# ---- disk unlock prompt (for encrypted installs) ----
+prompt_sprite = Sprite();
+bullets_sprite = Sprite();
+
+fun display_password(prompt, bullets) {
+    text = "";
+    for (i = 0; i < bullets; i++) text = text + "*";
+    prompt_image = Image.Text(prompt, 0.95, 0.96, 1.0);
+    global.prompt_sprite.SetImage(prompt_image);
+    global.prompt_sprite.SetPosition(W / 2 - prompt_image.GetWidth() / 2, ty + TH + 40 * U, 40);
+    bullets_image = Image.Text(text + " ", 0.56, 0.92, 1.0);
+    global.bullets_sprite.SetImage(bullets_image);
+    global.bullets_sprite.SetPosition(W / 2 - bullets_image.GetWidth() / 2, ty + TH + 70 * U, 40);
+    global.prompt_sprite.SetOpacity(1);
+    global.bullets_sprite.SetOpacity(1);
+}
+
+fun display_normal() {
+    global.prompt_sprite.SetOpacity(0);
+    global.bullets_sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayNormalFunction(display_normal);
+
+# ---- status messages, shown small at the bottom ----
+message_sprite = Sprite();
+fun show_message(text) {
+    message_image = Image.Text(text, 0.60, 0.64, 0.80);
+    global.message_sprite.SetImage(message_image);
+    global.message_sprite.SetPosition(W / 2 - message_image.GetWidth() / 2, H - 60 * U, 40);
+}
+Plymouth.SetMessageFunction(show_message);

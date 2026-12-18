@@ -40,8 +40,10 @@ The live session logs in automatically as user `dro` (no password, sudo allowed)
 ```
 build.sh                 builds packages → local [dros] repo → ISO
 branding/
-  palette.env            THE brand palette (placeholder until real DRO colors land)
-  render.py              regenerates every brand asset from the palette
+  logo.py                the Crystal Orbit logo, as code (color, one-color, app icon, animation layers)
+  palette.env            the space palette (Deep Space, Nebula, Cobalt, Ice, Aurora, Comet)
+  render.py              regenerates every brand asset: wallpaper, boot screen, boot menu, KDE colors
+  fonts/                 Outfit Bold, used for the "DrOS" wordmark
 iso/                     archiso profile (based on Arch's official "releng" profile)
   profiledef.sh          ISO name, label, boot modes
   packages.x86_64        everything installed on the live system
@@ -49,16 +51,18 @@ iso/                     archiso profile (based on Arch's official "releng" prof
   airootfs/              files copied straight onto the live system
   syslinux/ efiboot/ grub/   boot menus (DrOS-branded)
 packages/
-  dros-branding/         os-release, logo, wallpaper, KDE color scheme + look, SDDM background
+  dros-branding/         os-release, logo, wallpaper, KDE color scheme + look, start button, SDDM background
+  dros-plymouth/         boot screen: the logo's moon orbits the crystal above an XP/7-style loading bar
   dro-bs/ drotv/ drotube/   app placeholders (skipped while a .wip file is present)
   _app-template/         copy this to package a new DRO app
 ```
 
 ## Changing the look
 
-1. Edit `branding/palette.env` (or replace the mark in `branding/render.py` with the real DRO logo).
-2. `pip install cairocffi && python3 branding/render.py`
-3. Rebuild. Wallpaper, boot splash, logo and the KDE color scheme all update together.
+1. Edit `branding/palette.env` (colors) or `branding/logo.py` (the logo).
+2. Install the wordmark font once: `cp branding/fonts/Outfit-Bold.ttf ~/.fonts/ && fc-cache -f`
+3. `pip install cairocffi cairosvg shapely && python3 branding/render.py`
+4. Rebuild. Logo files, wallpaper, boot screen, boot menu and KDE colors all update together.
 
 ## Adding a DRO app
 
