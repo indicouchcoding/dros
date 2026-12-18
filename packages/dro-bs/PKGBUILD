@@ -24,7 +24,7 @@ depends=(
 )
 makedepends=(
   asio cmake extra-cmake-modules ffnvcodec-headers git ninja nlohmann-json rustup simde swig
-  uthash websocketpp
+  uthash vulkan-headers websocketpp
 )
 optdepends=(
   'xdg-desktop-portal-kde: screen and window capture on Plasma (Wayland)'
@@ -34,17 +34,21 @@ conflicts=('obs-studio')
 options=('!lto' '!debug')
 source=("DRO-BS::git+https://github.com/indicouchcoding/DRO-BS.git#commit=${_commit}"
         "obs-websocket::git+https://github.com/obs-rust/obs-websocket.git"
+        "obs-browser::git+https://github.com/obs-rust/obs-browser.git"
         "dro-bs.desktop"
         "dro-bs.png")
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 prepare() {
   cd DRO-BS
-  # Only the WebSocket submodule is needed on Linux (the browser source is left out,
-  # and libdshowcapture is Windows-only).
-  git submodule init plugins/obs-websocket
-  git config submodule.plugins/obs-websocket.url "$srcdir/obs-websocket"
-  git -c protocol.file.allow=always submodule update plugins/obs-websocket
+  # Submodules: obs-websocket, and obs-browser (CMake needs its folder even though the
+  # browser source itself is switched off). libdshowcapture is Windows-only.
+  local sub
+  for sub in obs-websocket obs-browser; do
+    git submodule init "plugins/$sub"
+    git config "submodule.plugins/$sub.url" "$srcdir/$sub"
+    git -c protocol.file.allow=always submodule update "plugins/$sub"
+  done
 
   rustup toolchain install "${_rust_toolchain}" --profile minimal
 }
