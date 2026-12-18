@@ -1,0 +1,12 @@
+post_upgrade() {
+    # only once pacman's keyring exists (on the live ISO it is created at boot)
+    if usr/bin/pacman-key -l >/dev/null 2>&1; then
+        usr/bin/pacman-key --populate dros
+    fi
+}
+
+post_install() {
+    if [ -x usr/bin/pacman-key ]; then
+        post_upgrade
+    fi
+}

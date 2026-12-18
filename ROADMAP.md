@@ -32,8 +32,8 @@
 
 ## v1.0 — Real distribution
 - [x] `[dros]` repo published to the GitHub Release "repo" by every main build; installed systems use it
-- [ ] Make indicouchcoding/dros public (needed for installed systems to reach the repo)
-- [ ] Package signing: add a `DROS_SIGNING_KEY` Actions secret (CI already signs when it exists), then a `dros-keyring` package and `SigLevel = Required`
+- [x] indicouchcoding/dros is public
+- [x] Signed packages: CI signs with the `DROS_SIGNING_KEY` secret; `dros-keyring` (key 343F 1789 … FC4A EFB1) + `SigLevel = Required` on new installs
 - [ ] CI that builds the ISO on every tagged release (GitHub Actions, Arch container)
 - [ ] Website + download page, checksums and signatures for each ISO
 - [ ] Trademark check: "Arch Linux" name/logo must not be used for DrOS itself;

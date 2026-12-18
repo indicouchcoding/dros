@@ -1,0 +1,17 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-keyring
+pkgver=20261218
+pkgrel=1
+pkgdesc="DrOS package signing key, so pacman can verify updates from the [dros] repository"
+arch=('any')
+url="https://github.com/indicouchcoding/dros"
+license=('GPL-3.0-or-later')
+install=dros-keyring.install
+# Key: DrOS Package Signing <dros-packages@users.noreply.github.com>
+#      343F 1789 3AE7 38B2 BD88  6E9A C9E0 773E FC4A EFB1
+
+package() {
+    install -Dm644 "$startdir/dros.gpg"      "$pkgdir/usr/share/pacman/keyrings/dros.gpg"
+    install -Dm644 "$startdir/dros-trusted"  "$pkgdir/usr/share/pacman/keyrings/dros-trusted"
+    install -Dm644 "$startdir/dros-revoked"  "$pkgdir/usr/share/pacman/keyrings/dros-revoked"
+}

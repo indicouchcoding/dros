@@ -2,8 +2,8 @@
 # Publish the [dros] pacman repository as the GitHub Release "repo".
 #   ci/publish-repo.sh out/repo
 # Installed systems use:  Server = https://github.com/<owner>/<repo>/releases/download/repo
-# If DROS_SIGNING_KEY (an armored private GPG key without passphrase) is set, packages and
-# the database are signed; otherwise they are published unsigned.
+# DROS_SIGNING_KEY (an armored private GPG key without passphrase, an Actions secret) signs
+# every package and the database; installed systems use "SigLevel = Required".
 set -euo pipefail
 dir="${1:?usage: publish-repo.sh <dir with *.pkg.tar.zst>}"
 repo="${GITHUB_REPOSITORY:?}"
@@ -23,7 +23,8 @@ docker run --rm -v "$PWD/$dir":/repo -e DROS_SIGNING_KEY archlinux:latest bash -
         sign=(--sign --key "$key")
         echo "signed with $key"
     else
-        echo "no signing key: publishing unsigned"
+        echo "DROS_SIGNING_KEY is not set: installed DrOS systems require signed packages, refusing to publish" >&2
+        exit 1
     fi
     repo-add "${sign[@]}" dros.db.tar.gz ./*.pkg.tar.zst
     # pacman asks for dros.db / dros.files; release assets cannot be symlinks

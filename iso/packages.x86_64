@@ -168,6 +168,7 @@ ttf-jetbrains-mono
 
 # ---- DrOS ([dros] repo, built from ../packages) ----
 dros-branding
+dros-keyring
 dros-plymouth
 plymouth
 dros-grub-theme
