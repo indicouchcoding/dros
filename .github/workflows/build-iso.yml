@@ -6,6 +6,9 @@ on:
     tags: ['v*']
     paths-ignore: ['**.md', 'site/**', '.github/workflows/pages.yml']
   pull_request:
+  # a release published on github.com creates its tag at the same time
+  release:
+    types: [published]
   workflow_dispatch:
   # rebuild once a heavy package (e.g. DRO-BS) has been built and published
   workflow_run:

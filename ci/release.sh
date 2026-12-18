@@ -54,4 +54,10 @@ else
   fi
 fi
 
-gh release create "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" --title "DrOS $tag" --notes "$notes"
+if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+  # published on github.com first: add the files to it and fill in the notes
+  gh release upload "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber
+  gh release edit "$tag" -R "$GITHUB_REPOSITORY" --notes "$notes"
+else
+  gh release create "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" --title "DrOS $tag" --notes "$notes"
+fi
