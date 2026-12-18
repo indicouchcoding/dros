@@ -61,9 +61,9 @@ for (i = 0; i < 3; i++) {
 ROT = -16 * Math.Pi / 180;
 COSR = Math.Cos(ROT);
 SINR = Math.Sin(ROT);
-EDGE = 10 * U;
-FADE = 14 * U;
-SPAN = TW + 3 * STEP;
+EDGE = 5 * U;
+FADE = 8 * U;
+SPAN = TW + BW;
 frame = 0;
 
 fun clamp01(v) {
@@ -93,11 +93,11 @@ fun refresh() {
     else moon.SetZ(15);
     moon.SetOpacity(appear);
 
-    # the blocks sweep left to right and wrap around, fading at the track's ends
+    # the blocks sweep left to right; each wraps on its own so the bar never empties (like XP)
     pos = global.frame * 3.4 * U;
-    head = pos - Math.Int(pos / SPAN) * SPAN;
     for (i = 0; i < 3; i++) {
-        x = tx - BW + head - i * STEP;
+        p = pos - i * STEP + 3 * SPAN;
+        x = tx - BW + p - Math.Int(p / SPAN) * SPAN;
         o = Math.Min((x - (tx + EDGE)) / FADE, ((tx + TW - EDGE - BW) - x) / FADE);
         blocks[i].SetX(x);
         blocks[i].SetOpacity(clamp01(o) * appear);
