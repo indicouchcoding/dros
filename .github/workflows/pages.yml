@@ -1,0 +1,44 @@
+name: Website
+
+# Publishes site/ to GitHub Pages (dros.indicouch.store), with the latest release's
+# release.json so the download page shows the current ISO.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build DrOS ISO"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the latest release's details
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # "gh release download" with no tag takes the latest full release; the
+          # package repository ("repo") is a prerelease, so it's never picked.
+          gh release download -R "$GITHUB_REPOSITORY" -p release.json -D site --clobber \
+            || echo "No release with a release.json yet; the download page says the first release is coming."
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

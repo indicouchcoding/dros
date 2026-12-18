@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download DrOS</title>
+<meta name="description" content="Download the DrOS ISO, check that it arrived intact and see what your PC needs.">
+<meta name="theme-color" content="#0B1630">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top solid">
+  <a class="brand" href="/"><img src="/assets/img/dros.svg" alt="">DrOS</a>
+  <nav aria-label="Main">
+    <a href="/download/" aria-current="page">Download</a>
+    <a href="/install/">Install guide</a>
+    <a class="hide-sm" href="https://github.com/indicouchcoding/dros">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <div class="page-head">
+    <h1>Download DrOS</h1>
+    <p>DrOS comes as one ISO file. Put it on a USB stick, start your PC from it, and try DrOS before you install anything.</p>
+  </div>
+
+  <div class="get" data-release>
+    <img src="/assets/img/dros.svg" alt="">
+    <div>
+      <h2 data-version>The first release is on its way</h2>
+      <p class="meta" data-meta>DrOS is still in testing. This page will offer the download as soon as the first release is out.</p>
+      <a class="btn" data-download aria-disabled="true">Download DrOS</a>
+      <div class="links">
+        <a data-sha-link href="#verify">SHA-256 checksum</a>
+        <a data-sig-link href="#verify">Signature</a>
+        <a data-all href="https://github.com/indicouchcoding/dros">All releases</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section cols">
+    <div>
+      <h2>What your PC needs</h2>
+      <dl class="specs">
+        <dt>Processor</dt><dd>64-bit Intel or AMD (x86-64)</dd>
+        <dt>Memory</dt><dd>4 GB of RAM, 8 GB for streaming with DRO-BS</dd>
+        <dt>Storage</dt><dd>30 GB of free space</dd>
+        <dt>Startup</dt><dd>UEFI, with Secure Boot turned off. Older BIOS PCs should work too, but haven't been tested yet.</dd>
+        <dt>USB stick</dt><dd>8 GB or larger. Everything on it will be erased.</dd>
+        <dt>Internet</dt><dd>Not needed to install. Needed for updates.</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Next steps</h2>
+      <p class="note" style="margin-top:1.2rem">The install guide walks you through making the USB stick with Rufus, starting your PC from it, and installing DrOS on its own or next to Windows.</p>
+      <a class="btn glass" href="/install/">Open the install guide</a>
+    </div>
+  </div>
+
+  <section class="section prose" id="verify">
+    <h2>Check your download</h2>
+    <p>A 2 GB download can arrive damaged, and a file from a mirror could in theory be swapped out. Checking takes a minute and tells you the ISO is exactly the one DrOS released.</p>
+
+    <h3>Check that the file arrived intact</h3>
+    <p>On Windows, open PowerShell in the folder with the ISO and run:</p>
+    <pre><code>Get-FileHash .\<span data-iso-name>dros-x86_64.iso</span> -Algorithm SHA256</code></pre>
+    <p>On Linux or macOS:</p>
+    <pre><code>sha256sum <span data-iso-name>dros-x86_64.iso</span></code></pre>
+    <p>The result should match this checksum exactly. If it doesn't, download the file again.</p>
+    <pre><code data-sha>The checksum appears here with the first release.</code></pre>
+
+    <h3>Check that it came from DrOS</h3>
+    <p>Every release is signed with the DrOS signing key, the same key that signs DrOS's updates. With <a href="https://gnupg.org/download/">GnuPG</a> installed, download the <a href="/dros-signing-key.asc">DrOS public key</a> and the signature file, then run:</p>
+    <pre><code>gpg --import dros-signing-key.asc
+gpg --verify <span data-iso-name>dros-x86_64.iso</span>.sig <span data-iso-name>dros-x86_64.iso</span></code></pre>
+    <p>Look for <code>Good signature from "DrOS Package Signing"</code>, and check that the key's fingerprint is:</p>
+    <pre><code>343F 1789 3AE7 38B2 BD88  6E9A C9E0 773E FC4A EFB1</code></pre>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>DrOS is made by DRO. Arch Linux is a trademark of its respective owners.</p>
+    <nav aria-label="Footer"><a href="/download/">Download</a><a href="/install/">Install guide</a><a href="https://github.com/indicouchcoding/dros">Source code</a></nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

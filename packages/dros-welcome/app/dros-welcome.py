@@ -84,7 +84,9 @@ class Welcome(QObject):
 
     @Slot()
     def updates(self):
-        spawn("plasma-discover", "--mode", "Update")
+        # Discover has no pacman backend here (it handles Flatpaks), so system updates
+        # run pacman in a terminal: one update for Arch and DrOS packages alike.
+        spawn("konsole", "--hold", "-e", "sudo", "pacman", "-Syu")
 
     @Slot()
     def apps(self):

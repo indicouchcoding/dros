@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install DrOS</title>
+<meta name="description" content="Make a DrOS USB stick, start your PC from it, and install DrOS on its own, next to Windows or in VirtualBox.">
+<meta name="theme-color" content="#0B1630">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top solid">
+  <a class="brand" href="/"><img src="/assets/img/dros.svg" alt="">DrOS</a>
+  <nav aria-label="Main">
+    <a href="/download/">Download</a>
+    <a href="/install/" aria-current="page">Install guide</a>
+    <a class="hide-sm" href="https://github.com/indicouchcoding/dros">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <div class="page-head">
+    <h1>Install DrOS</h1>
+    <p>About half an hour from download to desktop. You'll need the DrOS ISO, a USB stick of 8 GB or more, and the PC you want DrOS on.</p>
+  </div>
+
+  <div class="guide section" style="padding-top:1rem">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#usb">Make a USB stick</a></li>
+        <li><a href="#start">Start from the USB stick</a></li>
+        <li><a href="#install">Install DrOS</a></li>
+        <li><a href="#after">After installing</a></li>
+      </ol>
+      <ul>
+        <li><a href="#windows">Keep Windows too</a></li>
+        <li><a href="#virtualbox">Try it in VirtualBox</a></li>
+      </ul>
+    </nav>
+
+    <div class="prose">
+      <section>
+        <ol class="steps">
+          <li id="usb">
+            <h2>Make a USB stick</h2>
+            <p><a href="/download/">Download DrOS</a> first. Making the stick erases everything on it, so copy off anything you want to keep.</p>
+            <h3>On Windows, with Rufus</h3>
+            <ol>
+              <li>Download <a href="https://rufus.ie/">Rufus</a> and open it.</li>
+              <li>Under <b>Device</b>, choose your USB stick.</li>
+              <li>Click <b>Select</b> and pick the DrOS ISO.</li>
+              <li>Set <b>Partition scheme</b> to <b>GPT</b>, then click <b>Start</b>.</li>
+              <li>When Rufus asks how to write the image, choose <b>Write in DD Image mode</b> and click <b>OK</b>.</li>
+            </ol>
+            <div class="callout"><p>DD Image mode copies the ISO byte for byte. The default ISO mode can leave a stick that won't start.</p></div>
+            <h3>On Linux or macOS</h3>
+            <p>Find your stick's name with <code>lsblk</code> (Linux) or <code>diskutil list</code> (macOS), then write the ISO to the whole stick, not a partition on it:</p>
+            <pre><code>sudo dd if=dros-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
+            <p>Replace <code>/dev/sdX</code> with your stick. Choosing the wrong disk erases it, so double-check.</p>
+          </li>
+
+          <li id="start">
+            <h2>Start from the USB stick</h2>
+            <p>Plug the stick in and restart. As the PC starts, press its boot menu key and choose the USB stick. The key depends on the maker:</p>
+            <ul class="keys">
+              <li>Dell, Lenovo: <kbd>F12</kbd></li>
+              <li>HP: <kbd>F9</kbd> or <kbd>Esc</kbd></li>
+              <li>ASUS: <kbd>F8</kbd> or <kbd>Esc</kbd></li>
+              <li>Acer, MSI: <kbd>F12</kbd> or <kbd>F11</kbd></li>
+              <li>Gigabyte: <kbd>F12</kbd></li>
+            </ul>
+            <div class="callout warn">
+              <p><b>Turn off Secure Boot first.</b> DrOS isn't signed for Secure Boot yet, so a PC with it on will refuse to start the stick. You'll find it in your PC's firmware settings, usually under Boot or Security.</p>
+            </div>
+            <p>The DrOS menu appears. Press <kbd>Enter</kbd>, and after the boot screen you're on the live desktop. Nothing on your PC has changed yet, so look around.</p>
+          </li>
+
+          <li id="install">
+            <h2>Install DrOS</h2>
+            <p>Double-click <b>Install DrOS</b> on the desktop and follow the installer:</p>
+            <ol>
+              <li>Pick your language, then your time zone and keyboard.</li>
+              <li>Choose a disk. <b>Erase disk</b> replaces whatever is on it with DrOS. Tick <b>Encrypt system</b> for full-disk encryption; you'll type its passphrase each time the PC starts.</li>
+              <li>Enter your name, a username and a password.</li>
+              <li>Check the summary and click <b>Install</b>.</li>
+            </ol>
+            <p>When it's done, restart and pull out the USB stick when the screen goes dark.</p>
+          </li>
+
+          <li id="after">
+            <h2>After installing</h2>
+            <p>Sign in with the password you chose. The Welcome app opens on your first sign-in, with shortcuts to updates, apps, personalizing DrOS, DRO-BS and Claude.</p>
+            <p>To update everything at once, click <b>Get updates</b> in the Welcome app, or run this in the terminal:</p>
+            <pre><code>sudo pacman -Syu</code></pre>
+          </li>
+        </ol>
+      </section>
+
+      <section id="windows">
+        <h2>Keep Windows too</h2>
+        <p>DrOS can sit next to Windows, and you choose between them each time the PC starts. Dual booting hasn't been tested on many PCs yet, so back up anything important before you start.</p>
+        <ol>
+          <li>In Windows, turn off Fast Startup: Control Panel, then Power Options, then <b>Choose what the power buttons do</b>.</li>
+          <li>If your drive uses BitLocker, write down your recovery key before you begin. Windows may ask for it after the change.</li>
+          <li>Make room: open <b>Disk Management</b>, right-click your Windows drive and choose <b>Shrink Volume</b>. Leave at least 30 GB free.</li>
+          <li>Start from the DrOS stick and open the installer. At the disk step choose <b>Install alongside</b>, or <b>Replace a partition</b> and pick the free space.</li>
+        </ol>
+        <p>After installing, the DrOS boot menu lists both DrOS and Windows.</p>
+      </section>
+
+      <section id="virtualbox">
+        <h2>Try it in VirtualBox</h2>
+        <p>Want to try DrOS without touching your PC? Run it in a window with <a href="https://www.virtualbox.org/">VirtualBox</a>. Create a new virtual machine with these settings:</p>
+        <dl class="specs">
+          <dt>Type</dt><dd>Linux, version Arch Linux (64-bit)</dd>
+          <dt>Memory</dt><dd>4096 MB, and 2 or more processors</dd>
+          <dt>Disk</dt><dd>30 GB</dd>
+          <dt>System</dt><dd>Tick <b>Enable EFI</b></dd>
+          <dt>Display</dt><dd>VMSVGA, 128 MB video memory</dd>
+          <dt>Storage</dt><dd>Put the DrOS ISO in the optical drive</dd>
+        </dl>
+        <p style="margin-top:1.2rem">Start the machine, then follow <a href="#install">Install DrOS</a>. When it finishes, remove the ISO from the optical drive before restarting.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>DrOS is made by DRO. Arch Linux is a trademark of its respective owners.</p>
+    <nav aria-label="Footer"><a href="/download/">Download</a><a href="/install/">Install guide</a><a href="https://github.com/indicouchcoding/dros">Source code</a></nav>
+  </div>
+</footer>
+</body>
+</html>
