@@ -1,6 +1,6 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-plymouth
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="DrOS boot screen: the Crystal Orbit logo in motion above an XP/7-style loading bar"
 arch=('any')

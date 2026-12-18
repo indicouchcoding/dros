@@ -199,6 +199,40 @@ def plymouth(p):
     c.set_source_rgb(1, 1, 1); c.arc(31.5, 31, 6, 0, 2 * math.pi); c.fill()
     ms.write_to_png(str(PLY / "moon.png"))
 
+    # twinkling star (2x): soft glow with a bright core and a faint cross glint
+    ss = cairo.ImageSurface(cairo.FORMAT_ARGB32, 32, 32)
+    c = cairo.Context(ss)
+    glow = cairo.RadialGradient(16, 16, 0, 16, 16, 16)
+    glow.add_color_stop_rgba(0, 1, 1, 1, 0.6)
+    glow.add_color_stop_rgba(0.25, *rgb(p["DRO_ICE"]), 0.25)
+    glow.add_color_stop_rgba(1, *rgb(p["DRO_ICE"]), 0)
+    c.set_source(glow); c.arc(16, 16, 16, 0, 2 * math.pi); c.fill()
+    c.set_source_rgba(1, 1, 1, 0.55); c.set_line_width(1)
+    c.move_to(4, 16); c.line_to(28, 16); c.move_to(16, 4); c.line_to(16, 28); c.stroke()
+    c.set_source_rgb(1, 1, 1); c.arc(16, 16, 2.2, 0, 2 * math.pi); c.fill()
+    ss.write_to_png(str(PLY / "star.png"))
+
+    # shooting star (2x), already tilted (Plymouth's Rotate() keeps the original canvas
+    # size, which would crop a rotated streak): a fading tail and a bright head
+    ang, length, pad = 0.42, 360, 12
+    sw = int(length * math.cos(ang) + 2 * pad)
+    sh = int(length * math.sin(ang) + 2 * pad)
+    st = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw, sh)
+    c = cairo.Context(st)
+    c.translate(pad, pad)
+    c.rotate(ang)
+    tail = cairo.LinearGradient(0, 0, length, 0)
+    tail.add_color_stop_rgba(0, *rgb(p["DRO_ICE"]), 0)
+    tail.add_color_stop_rgba(0.85, *rgb(p["DRO_ICE"]), 0.55)
+    tail.add_color_stop_rgba(1, 1, 1, 1, 0.95)
+    c.set_source(tail)
+    c.move_to(0, 0); c.line_to(length - 8, -2.2); c.line_to(length - 8, 2.2); c.close_path(); c.fill()
+    head = cairo.RadialGradient(length - 8, 0, 0, length - 8, 0, 8)
+    head.add_color_stop_rgba(0, 1, 1, 1, 1)
+    head.add_color_stop_rgba(1, 1, 1, 1, 0)
+    c.set_source(head); c.arc(length - 8, 0, 8, 0, 2 * math.pi); c.fill()
+    st.write_to_png(str(PLY / "shooting-star.png"))
+
     # wordmark (2x)
     ws = cairo.ImageSurface(cairo.FORMAT_ARGB32, 360, 120)
     c = cairo.Context(ws)

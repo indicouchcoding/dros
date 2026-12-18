@@ -17,6 +17,35 @@ fun load(name) {
 background = Sprite(Image("background.png").Scale(W, H));
 background.SetZ(-100);
 
+# Plymouth's built-in random numbers aren't reliable on every build (they can come back
+# as 0 every time), so the stars use a small deterministic hash instead.
+fun rnd(n) {
+    v = Math.Abs(Math.Sin(n * 12.9898 + 78.233) * 43758.5453);
+    return v - Math.Int(v);
+}
+
+# ---- sky: twinkling stars and an occasional shooting star, behind the logo ----
+star_image = Image("star.png");
+NSTARS = 46;
+for (i = 0; i < NSTARS; i++) {
+    size = (10 + rnd(i * 4 + 1) * 22) * U;
+    stars[i] = Sprite(star_image.Scale(size, size));
+    stars[i].SetPosition(rnd(i * 4 + 2) * W - size / 2, rnd(i * 4 + 3) * H - size / 2, -50);
+    stars[i].SetOpacity(0);
+    star_speed[i] = 0.02 + rnd(i * 4 + 4) * 0.05;
+    star_phase[i] = rnd(i * 4 + 5) * 6.28;
+}
+
+SHOOT_ANGLE = 0.42;
+shooting_image = load("shooting-star.png");   # drawn pre-tilted at SHOOT_ANGLE
+shooting = Sprite(shooting_image);
+shooting.SetZ(-40);
+shooting.SetOpacity(0);
+SHOOT_EVERY = 260;
+SHOOT_FRAMES = 46;
+shoot_x = 0;
+shoot_y = 0;
+
 # ---- logo: back half of the ring, crystal, front half of the ring, moon ----
 LOGO = 240 * U;
 lx = W / 2 - LOGO / 2;
@@ -81,6 +110,27 @@ fun refresh() {
     wordmark.SetOpacity(appear);
     track.SetOpacity(appear);
 
+    # stars breathe in and out at their own pace
+    for (i = 0; i < NSTARS; i++) {
+        tw = 0.5 + 0.5 * Math.Sin(global.frame * star_speed[i] + star_phase[i]);
+        stars[i].SetOpacity((0.15 + 0.85 * tw * tw) * appear);
+    }
+
+    # every few seconds a shooting star crosses the upper sky
+    k = global.frame - Math.Int(global.frame / SHOOT_EVERY) * SHOOT_EVERY;
+    if (k == 0) {
+        global.shoot_x = W * (0.05 + rnd(global.frame + 0.5) * 0.55);
+        global.shoot_y = H * (0.02 + rnd(global.frame + 0.7) * 0.14);
+    }
+    if (global.frame > 90 && k < SHOOT_FRAMES) {
+        f = k / SHOOT_FRAMES;
+        travel = f * 420 * U;
+        shooting.SetX(global.shoot_x + travel * Math.Cos(SHOOT_ANGLE));
+        shooting.SetY(global.shoot_y + travel * Math.Sin(SHOOT_ANGLE));
+        shooting.SetOpacity(Math.Sin(f * 3.1416));
+    }
+    else shooting.SetOpacity(0);
+
     # the moon circles the crystal: in front of it on the lower half, behind it on the upper half
     a = global.frame * 0.035;
     ex = 44 * Math.Cos(a);
@@ -89,8 +139,10 @@ fun refresh() {
     uy = 53 + ex * SINR + ey * COSR;
     moon.SetX(lx + ux * LOGO / 100 - MOON / 2);
     moon.SetY(ly + uy * LOGO / 100 - MOON / 2);
-    if (Math.Sin(a) > 0) moon.SetZ(35);
-    else moon.SetZ(15);
+    # behind the crystal only while it is on the far side AND over the crystal itself;
+    # everywhere else it rides on top, so the ends of the ring never cut through it
+    if (Math.Sin(a) < 0 && ux > 25 - 6 && ux < 75 + 6) moon.SetZ(15);
+    else moon.SetZ(35);
     moon.SetOpacity(appear);
 
     # the blocks sweep left to right; each wraps on its own so the bar never empties (like XP)
