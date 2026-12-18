@@ -28,6 +28,8 @@ jobs:
           df -h /
 
       - name: Build ISO in an Arch Linux container
+        env:
+          CONTAINER_ENGINE: docker
         run: ./build.sh --docker
 
       - name: Checksum

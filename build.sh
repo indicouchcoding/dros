@@ -21,9 +21,11 @@ die() { printf '\033[31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 as_root() { if (( EUID == 0 )); then "$@"; else sudo "$@"; fi; }
 
 run_in_container() {
-    local engine
-    engine="$(command -v podman || command -v docker || true)"
-    [[ -n "$engine" ]] || die "Neither podman nor docker is installed."
+    # Docker first: mkarchiso needs real mounts, which rootless Podman can't do.
+    # Override with CONTAINER_ENGINE=podman (run it with sudo for rootful Podman).
+    local engine="${CONTAINER_ENGINE:-}"
+    [[ -n "$engine" ]] || engine="$(command -v docker || command -v podman || true)"
+    [[ -n "$engine" ]] || die "Neither docker nor podman is installed."
     log "Building inside an Arch Linux container with $(basename "$engine")"
     # --privileged: mkarchiso needs loop devices and mounts.
     "$engine" run --rm --privileged \
