@@ -29,7 +29,8 @@ docker run --rm -v "$PWD/$dir":/repo -e DROS_SIGNING_KEY archlinux:latest bash -
     repo-add "${sign[@]}" dros.db.tar.gz ./*.pkg.tar.zst
     # pacman asks for dros.db / dros.files; release assets cannot be symlinks
     for f in dros.db dros.files; do
-        rm -f "$f"; cp "$f.tar.gz" "$f"
+        rm -f "$f" "$f.sig"    # repo-add leaves these as symlinks
+        cp "$f.tar.gz" "$f"
         if [ -f "$f.tar.gz.sig" ]; then cp "$f.tar.gz.sig" "$f.sig"; fi
     done
     chown -R "$(stat -c %u:%g /repo)" /repo
