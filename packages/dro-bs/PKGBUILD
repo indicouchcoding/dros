@@ -19,8 +19,8 @@ url="https://github.com/indicouchcoding/DRO-BS"
 license=('GPL-2.0-or-later')
 depends=(
   alsa-lib curl ffmpeg fontconfig freetype2 jansson libdrm libglvnd libpulse libva libv4l
-  libvpl libxcomposite libxinerama libxkbcommon-x11 librist luajit mbedtls pciutils pipewire
-  python qrcodegencpp-cmake qt6-base qt6-svg qt6-wayland speexdsp srt wayland x264
+  libvpl libxcomposite libxinerama libxkbcommon-x11 librist luajit mbedtls3 pciutils pipewire
+  python qrcodegencpp-cmake qt6-base rnnoise qt6-svg qt6-wayland speexdsp srt wayland x264
 )
 makedepends=(
   asio cmake extra-cmake-modules ffnvcodec-headers git ninja nlohmann-json rustup simde swig
@@ -61,6 +61,7 @@ build() {
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DOBS_VERSION_OVERRIDE="${_obs_version}" \
     -DOBS_RUST_VERSION="${pkgver}" \
+    -DMbedTLS_DIR=/usr/lib/mbedtls3/cmake/MbedTLS \
     -DENABLE_BROWSER=OFF \
     -DENABLE_AJA=OFF \
     -DENABLE_WEBRTC=OFF \
