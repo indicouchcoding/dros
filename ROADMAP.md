@@ -38,7 +38,7 @@
 - [x] Website at https://dros.indicouch.store (site/, GitHub Pages, Cloudflare DNS): landing page, download page, install guide
 - [x] Signed ISOs and release.json for the download page (ci/release.sh)
 - [x] ISO downloads on Cloudflare R2 (bucket dros-downloads, https://downloads.indicouch.store); CI needs secrets R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY
-- [ ] First tagged release (v0.1.0)
+- [x] First release, v0.1.0 (2026-12-18): ISO on downloads.indicouch.store, checksum and signature verified in CI
 - [ ] Real desktop screenshots for the website
 - [ ] Trademark check: "Arch Linux" name/logo must not be used for DrOS itself;
       saying "based on Arch Linux" is fine
