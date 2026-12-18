@@ -26,7 +26,8 @@
 - [x] Calamares 3.4 installer (AUR, prebuilt in CI) with DrOS branding: logo, space sidebar, 5-slide slideshow
 - [x] Offline install: copies the live image, then strips live-only config (auto-login, live user, NOPASSWD sudo, empty root password, archiso services)
 - [x] GRUB (UEFI + BIOS), plymouth boot screen carried over, optional LUKS1 encryption
-- [ ] Verify a full install in VirtualBox (UEFI), then BIOS
+- [x] Full install verified in VirtualBox (UEFI): GRUB, boot screen, login, DRO-BS, installer removed
+- [ ] BIOS install test
 - [ ] Bootloader branding on installed systems (systemd-boot or GRUB theme)
 
 ## v1.0 — Real distribution
