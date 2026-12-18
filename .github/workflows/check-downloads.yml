@@ -27,3 +27,19 @@ jobs:
           echo "Fetched: $got"
           [ "$got" = "$(cat check.txt)" ] || { echo "::error::Uploaded file didn't come back from downloads.indicouch.store"; exit 1; }
           echo "Upload key and download address both work."
+      - uses: actions/checkout@v4
+      - name: Download the latest release and verify it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release download -R "$GITHUB_REPOSITORY" -p release.json; then echo "No release yet"; exit 0; fi
+          url=$(jq -r .download release.json); iso=$(jq -r .iso release.json)
+          curl -fsSL -o "$iso" "$url"
+          curl -fsSL -o "$iso.sig" "$(jq -r .sig_url release.json)"
+          echo "$(jq -r .sha256 release.json)  $iso" | sha256sum -c
+          export GNUPGHOME=$(mktemp -d)
+          gpg --import site/dros-signing-key.asc
+          gpg --verify "$iso.sig" "$iso" 2>&1 | tee verify.txt
+          grep -q 'Good signature from "DrOS Package Signing' verify.txt
+          grep -q '343F17893AE738B2BD886E9AC9E0773EFC4AEFB1' verify.txt || gpg --with-colons --fingerprint | grep -q 343F17893AE738B2BD886E9AC9E0773EFC4AEFB1
+          echo "Downloaded $iso from $url: checksum and DrOS signature both good."
