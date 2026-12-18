@@ -6,7 +6,8 @@
 - [x] `dros-branding`: os-release + pacman hook, logo, wallpaper, color scheme, Plasma look, SDDM background
 - [x] Local `[dros]` package repo built by `build.sh`
 - [x] Package skeletons for DRO-BS, DroTV, DroTube
-- [ ] **First real build + boot test in a VM** (UEFI and BIOS)
+- [x] First real build (GitHub Actions) + UEFI boot test in VirtualBox — desktop, autologin, wallpaper OK
+- [ ] BIOS boot test; Plasma start button uses the DrOS logo
 - [ ] Swap placeholder palette and mark for the real DRO brand assets
 
 ## v0.2 — DRO apps on board
