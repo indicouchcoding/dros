@@ -1,5 +1,5 @@
 // DrOS default desktop: Plasma's standard panel, the DrOS wallpaper,
-// and the Crystal Orbit logo on the start button.
+// the Crystal Orbit logo on the start button, and the DRO apps pinned to the taskbar.
 loadTemplate("org.kde.plasma.desktop.defaultPanel");
 
 var allDesktops = desktops();
@@ -15,5 +15,15 @@ for (var p = 0; p < allPanels.length; p++) {
     for (var w = 0; w < launchers.length; w++) {
         launchers[w].currentConfigGroup = ["General"];
         launchers[w].writeConfig("icon", "dros");
+    }
+}
+
+// Taskbar pins: file manager, browser, then the DRO apps that are installed.
+var pins = "preferred://filemanager,preferred://browser,applications:studio.indicouch.dro-bs.desktop";
+for (var q = 0; q < allPanels.length; q++) {
+    var taskbars = allPanels[q].widgets("org.kde.plasma.icontasks");
+    for (var t = 0; t < taskbars.length; t++) {
+        taskbars[t].currentConfigGroup = ["General"];
+        taskbars[t].writeConfig("launchers", pins);
     }
 }

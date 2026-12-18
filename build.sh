@@ -51,6 +51,14 @@ ensure_builder() {
     chmod 440 /etc/sudoers.d/90-dros-builder
 }
 
+# File name of the package a PKGBUILD produces (x86_64 or any).
+prebuilt_name() {
+    local pkgname pkgver pkgrel arch
+    eval "$(grep -E '^(pkgname|pkgver|pkgrel)=' "$1")"
+    arch="$(sed -nE "s/^arch=\('([a-z0-9_]+)'.*/\1/p" "$1")"
+    echo "${pkgname}-${pkgver}-${pkgrel}-${arch:-x86_64}.pkg.tar.zst"
+}
+
 build_packages() {
     log "Building DrOS packages into $REPO"
     rm -rf "$WORK/pkgsrc" "$REPO"
@@ -62,6 +70,20 @@ build_packages() {
         [[ "$name" == _* ]] && continue                          # templates
         [[ -f "$dir/PKGBUILD" ]] || continue
         if [[ -f "$dir/.wip" ]]; then log "  skip $name (has .wip)"; continue; fi
+
+        # Heavy packages (.prebuilt) are built by .github/workflows/build-packages.yml;
+        # use that result when it has been downloaded into ./prebuilt, else build here.
+        if [[ -f "$dir/.prebuilt" ]]; then
+            local file
+            file="$(prebuilt_name "$dir/PKGBUILD")"
+            if [[ -f "$ROOT/prebuilt/$file" ]]; then
+                log "  prebuilt $name ($file)"
+                cp "$ROOT/prebuilt/$file" "$REPO/"
+                built=$((built + 1))
+                continue
+            fi
+            log "  no prebuilt $file in ./prebuilt, building $name from source (slow)"
+        fi
 
         log "  makepkg $name"
         cp -R "$dir" "$WORK/pkgsrc/$name"

@@ -1,0 +1,76 @@
+name: Build prebuilt packages
+
+# Heavy DrOS packages (folders with a .prebuilt file) are built here once and published
+# as GitHub Releases named pkg-<name>-<version>-<rel>. The ISO build downloads them.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/dro-bs/**'
+      - '.github/workflows/build-packages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: build-packages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  dro-bs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if this version is already published
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source <(grep -E '^(pkgname|pkgver|pkgrel)=' packages/dro-bs/PKGBUILD)
+          tag="pkg-${pkgname}-${pkgver}-${pkgrel}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1 && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "$tag is already published."
+          fi
+
+      - name: Free disk space
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: Build DRO-BS in an Arch Linux container
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          docker run --rm -v "$PWD":/dros archlinux:latest bash -euo pipefail -c '
+            pacman -Syu --noconfirm --needed base-devel git sudo
+            useradd -m builder
+            echo "builder ALL=(ALL) NOPASSWD: /usr/bin/pacman" > /etc/sudoers.d/90-builder
+            cp -r /dros/packages/dro-bs /home/builder/dro-bs
+            chown -R builder /home/builder/dro-bs
+            cd /home/builder/dro-bs
+            runuser -u builder -- env MAKEFLAGS="-j$(nproc)" makepkg -s --noconfirm
+            mkdir -p /dros/out-pkg
+            cp ./*.pkg.tar.zst /dros/out-pkg/
+            pacman -Qlp /dros/out-pkg/*.pkg.tar.zst | grep -E "usr/bin/|applications/|icons/"
+          '
+          ls -lh out-pkg
+
+      - name: Publish package
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.check.outputs.tag }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" out-pkg/*.pkg.tar.zst --clobber
+          else
+            gh release create "$tag" out-pkg/*.pkg.tar.zst --prerelease \
+              --title "Package: ${tag#pkg-}" \
+              --notes "Prebuilt DrOS package, used by the ISO build. Built from packages/dro-bs/PKGBUILD."
+          fi

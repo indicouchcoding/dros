@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=DRO-BS
-Comment=TODO short description
+GenericName=Streaming and Recording
+Comment=Live, capture, stream and record
 Exec=dro-bs %U
+TryExec=dro-bs
 Icon=dro-bs
-Categories=AudioVideo;Network;
-StartupWMClass=dro-bs
+Terminal=false
+StartupNotify=true
+Categories=AudioVideo;Recorder;Video;Network;
+Keywords=stream;streaming;record;recording;capture;broadcast;twitch;youtube;obs;

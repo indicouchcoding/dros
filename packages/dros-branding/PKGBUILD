@@ -1,6 +1,6 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-branding
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc="DrOS identity: os-release, Crystal Orbit logo, space wallpaper, KDE Plasma look and SDDM background"
 arch=('any')

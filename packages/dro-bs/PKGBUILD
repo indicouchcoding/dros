@@ -1,35 +1,87 @@
 # Maintainer: DRO <dros@example.com>
 #
-# Template for a DRO ecosystem app (DRO-BS, DroTV, DroTube, ...).
-# 1. Copy this folder to packages/<app-name>/ and fill in every TODO.
-# 2. Delete the .wip file in that folder so build.sh starts building it.
-# 3. Uncomment the app's name in iso/packages.x86_64.
+# DRO-BS for DrOS: DRO's streaming and recording app, a fork of OBS-Studio-Rust.
+# Built from the drobs-v<version> tag of github.com/indicouchcoding/DRO-BS.
 #
-# Pick ONE package() style below and delete the others.
+# This build is heavy (C/C++ plus a pinned Rust nightly), so DrOS builds it once in
+# .github/workflows/build-packages.yml and the ISO build downloads the result
+# (see .prebuilt in this folder and build.sh).
 
-pkgname=dro-bs          # lowercase, e.g. drotube
-pkgver=0.1.0
+pkgname=dro-bs
+pkgver=1.3.0
 pkgrel=1
-pkgdesc="DRO-BS — DRO ecosystem app (TODO description)"
+_commit=95bedd3b8b3d9b918e336b344dc2ba2a0a86a5c6   # tag drobs-v1.3.0
+_obs_version=33.0.0                                 # libobs API this tree builds (LIBOBS_API_MAJOR_VER 33)
+_rust_toolchain=nightly-2026-11-13                  # rust-toolchain.toml at that tag
+pkgdesc="DRO-BS: lightweight streaming and recording, built on OBS-Studio-Rust"
 arch=('x86_64')
-url="https://example.com/TODO"
-license=('LicenseRef-DRO-Proprietary')   # or an SPDX id, e.g. MIT
-depends=()                     # runtime deps, e.g. ('gtk3' 'nss') for Electron
-makedepends=()                 # build deps, e.g. ('nodejs' 'npm') or ('rust' 'cargo')
-source=("TODO-release-tarball-or-git-url")
-sha256sums=('SKIP')            # replace with real checksums before release
+url="https://github.com/indicouchcoding/DRO-BS"
+license=('GPL-2.0-or-later')
+depends=(
+  alsa-lib curl ffmpeg fontconfig freetype2 jansson libdrm libglvnd libpulse libva libv4l
+  libvpl libxcomposite libxinerama libxkbcommon-x11 librist luajit mbedtls pciutils pipewire
+  python qrcodegencpp-cmake qt6-base qt6-svg qt6-wayland speexdsp srt wayland x264
+)
+makedepends=(
+  asio cmake extra-cmake-modules ffnvcodec-headers git ninja nlohmann-json rustup simde swig
+  uthash websocketpp
+)
+optdepends=(
+  'xdg-desktop-portal-kde: screen and window capture on Plasma (Wayland)'
+  'v4l2loopback-dkms: virtual camera'
+)
+conflicts=('obs-studio')
+options=('!lto' '!debug')
+source=("DRO-BS::git+https://github.com/indicouchcoding/DRO-BS.git#commit=${_commit}"
+        "obs-websocket::git+https://github.com/obs-rust/obs-websocket.git"
+        "dro-bs.desktop"
+        "dro-bs.png")
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
 
-# --- Style A: prebuilt release (Electron / Tauri / any binary tarball) ---
-package() {
-    install -d "$pkgdir/opt/$pkgname" "$pkgdir/usr/bin"
-    cp -R "$srcdir"/TODO-extracted-folder/* "$pkgdir/opt/$pkgname/"
-    ln -s "/opt/$pkgname/TODO-binary" "$pkgdir/usr/bin/$pkgname"
-    install -Dm644 "$startdir/$pkgname.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
-    install -Dm644 "$startdir/$pkgname.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+prepare() {
+  cd DRO-BS
+  # Only the WebSocket submodule is needed on Linux (the browser source is left out,
+  # and libdshowcapture is Windows-only).
+  git submodule init plugins/obs-websocket
+  git config submodule.plugins/obs-websocket.url "$srcdir/obs-websocket"
+  git -c protocol.file.allow=always submodule update plugins/obs-websocket
+
+  rustup toolchain install "${_rust_toolchain}" --profile minimal
 }
 
-# --- Style B: build from source ---
-# build() {
-#     cd "$srcdir/TODO-src-dir"
-#     npm ci && npm run build          # or: cargo build --release --locked
-# }
+build() {
+  export RUSTUP_TOOLCHAIN="${_rust_toolchain}"
+  cmake -S DRO-BS -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DOBS_VERSION_OVERRIDE="${_obs_version}" \
+    -DOBS_RUST_VERSION="${pkgver}" \
+    -DENABLE_BROWSER=OFF \
+    -DENABLE_AJA=OFF \
+    -DENABLE_WEBRTC=OFF \
+    -DENABLE_VLC=OFF \
+    -DENABLE_VST3=OFF \
+    -DENABLE_LIBFDK=OFF \
+    -DENABLE_JACK=OFF \
+    -DENABLE_SNDIO=OFF \
+    -DENABLE_UNIT_TESTS=OFF \
+    -DENABLE_WAYLAND=ON \
+    -DENABLE_PIPEWIRE=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  # Present it as DRO-BS: our launcher, icon and command; hide the upstream launcher.
+  local gui
+  gui="$(cd "$pkgdir/usr/bin" && ls -1 | grep -E '^(obs-studio-rust-gui|obs)$' | head -n1)"
+  [[ -n "$gui" ]] || { echo "DRO-BS: GUI binary not found in /usr/bin" >&2; ls -la "$pkgdir/usr/bin" >&2; return 1; }
+  ln -s "$gui" "$pkgdir/usr/bin/dro-bs"
+  find "$pkgdir/usr/share/applications" -name "*.desktop" -delete 2>/dev/null || true
+  find "$pkgdir/usr/share/metainfo" -name "*OBSStudioRust*" -delete 2>/dev/null || true
+  install -Dm644 "$srcdir/dro-bs.desktop" "$pkgdir/usr/share/applications/studio.indicouch.dro-bs.desktop"
+  install -Dm644 "$srcdir/dro-bs.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/dro-bs.png"
+}

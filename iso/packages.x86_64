@@ -172,6 +172,6 @@ dros-plymouth
 plymouth
 
 # DRO ecosystem apps — uncomment as each PKGBUILD gets a real source:
-#dro-bs
+dro-bs
 #drotv
 #drotube

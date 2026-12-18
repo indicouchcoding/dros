@@ -13,8 +13,11 @@
 - [x] Boot screen (Plymouth): orbiting moon + XP/7-style loading bar
 
 ## v0.2 — DRO apps on board
-- [ ] Package DRO-BS, DroTV, DroTube (need: source/release URL, tech stack, icons)
-- [ ] Pin the apps to the Plasma panel / default favorites
+- [x] DRO-BS 1.3.0 packaged (built once by build-packages.yml, pinned to the taskbar)
+- [ ] DroTube (needs a GitHub repo under indicouchcoding; BSD-4 advertising clause)
+- [ ] DroTV (decision pending: ship without the third-party "Watch providers" feature)
+- [ ] DRO-Sidian: build as an original app (no code yet)
+- [ ] Pin the other DRO apps to the taskbar as they land
 - [ ] "Welcome to DrOS" first-run app
 
 ## v0.3 — Installer
