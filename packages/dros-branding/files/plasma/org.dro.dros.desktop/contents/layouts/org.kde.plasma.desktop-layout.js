@@ -19,7 +19,15 @@ for (var p = 0; p < allPanels.length; p++) {
 }
 
 // Taskbar pins: file manager, browser, then the DRO apps that are installed.
-var pins = "preferred://filemanager,preferred://browser,applications:studio.indicouch.dro-bs.desktop";
+var pins = "preferred://filemanager,preferred://browser";
+var apps = ["steam.desktop", "discord.desktop", "studio.indicouch.dro-bs.desktop"];
+try {
+    for (var a = 0; a < apps.length; a++) {
+        if (applicationExists(apps[a])) {
+            pins += ",applications:" + apps[a];
+        }
+    }
+} catch (e) { }
 // On the live ISO, "Install DrOS" goes first.
 try {
     if (applicationExists("dros-install.desktop")) {

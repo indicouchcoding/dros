@@ -1,12 +1,12 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-installer
-pkgver=0.2.1
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="DrOS installer: Calamares settings, DrOS branding and slideshow, live-image cleanup"
 arch=('any')
 url="https://github.com/indicouchcoding/dros"
 license=('GPL-3.0-or-later')
-depends=('calamares' 'sudo' 'grub' 'dros-grub-theme' 'dros-keyring' 'efibootmgr' 'os-prober' 'rsync' 'squashfs-tools')
+depends=('calamares' 'sudo' 'grub' 'dros-grub-theme' 'dros-keyring' 'dros-update' 'efibootmgr' 'os-prober' 'rsync' 'squashfs-tools')
 # Files only; calamares itself comes from the prebuilt [dros] packages (see .nodeps).
 
 package() {

@@ -1,0 +1,19 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-game-mode
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DrOS Game Mode: a SteamOS-style Steam Big Picture session at the sign-in screen"
+arch=('any')
+url="https://github.com/indicouchcoding/dros"
+license=('GPL-3.0-or-later')
+depends=('steam' 'gamescope' 'mangohud' 'plasma-workspace' 'qt6-tools')
+provides=('steamos-session-select')
+
+package() {
+    install -Dm755 "$startdir/dros-game-mode-session" "$pkgdir/usr/bin/dros-game-mode-session"
+    install -Dm755 "$startdir/dros-game-mode-switch" "$pkgdir/usr/bin/dros-game-mode-switch"
+    install -Dm755 "$startdir/steamos-session-select" "$pkgdir/usr/bin/steamos-session-select"
+    install -Dm755 "$startdir/steamos-update" "$pkgdir/usr/bin/steamos-update"
+    install -Dm644 "$startdir/dros-game-mode.desktop" "$pkgdir/usr/share/wayland-sessions/dros-game-mode.desktop"
+    install -Dm644 "$startdir/dros-game-mode-switch.desktop" "$pkgdir/usr/share/applications/dros-game-mode-switch.desktop"
+}

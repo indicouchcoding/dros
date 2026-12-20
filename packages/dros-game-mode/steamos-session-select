@@ -1,0 +1,10 @@
+#!/bin/bash
+# Steam runs this for "Switch to Desktop" (steamos-session-select plasma) in Game Mode.
+case "${1:-}" in
+    plasma*|desktop)
+        echo desktop > "${XDG_RUNTIME_DIR:-/tmp}/dros-game-mode-next"
+        steam -shutdown >/dev/null 2>&1 &
+        ;;
+    *) ;;  # already in Game Mode
+esac
+exit 0

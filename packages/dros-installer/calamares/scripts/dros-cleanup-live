@@ -46,6 +46,17 @@ if ! grep -q '^\[dros\]' /etc/pacman.conf; then
     say "added the [dros] repository"
 fi
 
+# --- 32-bit libraries (multilib) for Steam and other games ---
+if grep -q '^#\[multilib\]' /etc/pacman.conf; then
+    sed -i '/^#\[multilib\]$/{N;s/^#\[multilib\]\n#Include/[multilib]\nInclude/}' /etc/pacman.conf
+    say "enabled the multilib repository"
+fi
+
+# --- find network printers by name (Avahi), like Windows does ---
+if ! grep -q mdns_minimal /etc/nsswitch.conf; then
+    sed -i 's/^hosts: mymachines /hosts: mymachines mdns_minimal [NOTFOUND=return] /' /etc/nsswitch.conf
+fi
+
 # --- pacman keyring: the live ISO kept it in memory, so build a real one ---
 if [[ ! -s /etc/pacman.d/gnupg/pubring.gpg && ! -s /etc/pacman.d/gnupg/pubring.kbx ]]; then
     pacman-key --init && pacman-key --populate archlinux && say "pacman keyring ready"

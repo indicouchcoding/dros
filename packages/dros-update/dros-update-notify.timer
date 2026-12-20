@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for DrOS updates a few minutes after sign-in, then every 6 hours
+
+[Timer]
+OnActiveSec=10min
+OnUnitActiveSec=6h
+
+[Install]
+WantedBy=timers.target

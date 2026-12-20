@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Game Mode
+GenericName=Switch to Game Mode
+Comment=Sign out and play in Steam Big Picture. Choose DrOS Game Mode at the sign-in screen.
+Exec=dros-game-mode-switch
+Icon=steam
+Terminal=false
+Type=Application
+Categories=Game;
+Keywords=steam;big picture;deck;gamescope;

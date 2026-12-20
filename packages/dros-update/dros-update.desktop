@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=DrOS Update
+GenericName=Software updates
+Comment=Keep DrOS, your apps and your drivers up to date
+Exec=dros-update
+Icon=dros-update
+Terminal=false
+Type=Application
+Categories=System;Settings;
+Keywords=update;upgrade;drivers;nvidia;windows update;patch;

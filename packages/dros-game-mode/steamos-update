@@ -1,0 +1,4 @@
+#!/bin/bash
+# Steam's "System update" in Game Mode asks this whether the OS has updates. DrOS updates
+# come from DrOS Update on the desktop, so report "no update" (exit 7) here.
+exit 7

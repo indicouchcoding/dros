@@ -1,13 +1,13 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-welcome
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc="Welcome to DrOS: first-login tour with shortcuts to updates, apps, DRO-BS and Claude"
 arch=('any')
 url="https://github.com/indicouchcoding/dros"
 license=('GPL-3.0-or-later' 'OFL-1.1')
 depends=('python' 'pyside6' 'qt6-declarative' 'konsole' 'curl')
-optdepends=('discover: updates and app store' 'dro-bs: streaming and recording')
+optdepends=('dros-update: Get updates' 'discover: app store' 'dro-bs: streaming and recording')
 
 package() {
     install -d "$pkgdir/usr/lib/dros-welcome"

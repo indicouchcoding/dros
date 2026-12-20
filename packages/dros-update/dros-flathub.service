@@ -1,0 +1,14 @@
+[Unit]
+Description=Add Flathub to Discover, the DrOS app store
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/flatpak/repo/refs/remotes/flathub
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# no internet yet: try again next boot
+SuccessExitStatus=0 1
+
+[Install]
+WantedBy=multi-user.target

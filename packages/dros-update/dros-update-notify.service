@@ -1,0 +1,6 @@
+[Unit]
+Description=Check for DrOS updates and drivers
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dros-update --notify

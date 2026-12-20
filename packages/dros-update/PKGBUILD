@@ -1,0 +1,31 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-update
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DrOS Update: install DrOS, Arch and Flatpak updates and graphics drivers, with update notifications"
+arch=('any')
+url="https://github.com/indicouchcoding/dros"
+license=('GPL-3.0-or-later' 'OFL-1.1')
+depends=('python' 'pyside6' 'qt6-declarative' 'qt6-tools' 'pacman-contrib' 'fakeroot' 'polkit'
+         'libnotify' 'pciutils' 'konsole')
+optdepends=('flatpak: Flatpak app updates')
+
+package() {
+    install -d "$pkgdir/usr/lib/dros-update"
+    install -m644 "$startdir"/app/{main.qml,dros-update.svg,Outfit-Bold.ttf,OFL-Outfit.txt} "$pkgdir/usr/lib/dros-update/"
+    install -m755 "$startdir/app/dros-update.py" "$pkgdir/usr/lib/dros-update/dros-update.py"
+    install -m755 "$startdir/dros-update-apply" "$pkgdir/usr/lib/dros-update/dros-update-apply"
+    install -Dm755 "$startdir/dros-update" "$pkgdir/usr/bin/dros-update"
+    install -Dm755 "$startdir/dros-drivers" "$pkgdir/usr/bin/dros-drivers"
+    install -Dm644 "$startdir/org.dro.dros-update.policy" "$pkgdir/usr/share/polkit-1/actions/org.dro.dros-update.policy"
+    install -Dm644 "$startdir/dros-update.desktop" "$pkgdir/usr/share/applications/dros-update.desktop"
+    install -Dm644 "$startdir/dros-update-notify.service" "$pkgdir/usr/lib/systemd/user/dros-update-notify.service"
+    install -Dm644 "$startdir/dros-update-notify.timer" "$pkgdir/usr/lib/systemd/user/dros-update-notify.timer"
+    # on for every user, like "systemctl --global enable"
+    install -d "$pkgdir/usr/lib/systemd/user/timers.target.wants"
+    ln -s ../dros-update-notify.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/dros-update-notify.timer"
+    install -Dm644 "$startdir/dros-flathub.service" "$pkgdir/usr/lib/systemd/system/dros-flathub.service"
+    install -d "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+    ln -s ../dros-flathub.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/dros-flathub.service"
+    install -Dm644 "$startdir/icons/dros-update.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/dros-update.svg"
+}

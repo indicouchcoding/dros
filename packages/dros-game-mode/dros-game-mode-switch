@@ -1,0 +1,5 @@
+#!/bin/bash
+# "Game Mode" in the app menu: sign out of the desktop. At the sign-in screen, DrOS Game Mode
+# is preselected if it was the last session used; otherwise pick it from the session menu.
+qdbus6 org.kde.Shutdown /Shutdown org.kde.Shutdown.logout 2>/dev/null \
+  || loginctl terminate-session "${XDG_SESSION_ID:-}"

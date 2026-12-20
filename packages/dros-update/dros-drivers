@@ -1,0 +1,67 @@
+#!/bin/bash
+# DrOS drivers: find graphics cards that need a driver Linux doesn't include, and install it.
+#
+#   dros-drivers check              print what's recommended (no root needed)
+#   dros-drivers install [--no-initramfs]   install it (root; needs internet)
+#
+# Today that's NVIDIA: GeForce GTX 16xx / RTX 20xx and newer (Turing+) get NVIDIA's own
+# driver (nvidia-open). Older NVIDIA cards stay on the built-in nouveau driver, because
+# their NVIDIA driver isn't in Arch's repositories. AMD and Intel need nothing extra.
+set -uo pipefail
+
+nvidia_cards() {  # "DEVICEID<TAB>name" for each NVIDIA display controller
+    lspci -mm -nn 2>/dev/null | awk -F'"' '
+        $2 ~ /(VGA compatible controller|3D controller|Display controller)/ && $4 ~ /\[10de\]/ {
+            name=$6; id=$6; sub(/.*\[/, "", id); sub(/\].*/, "", id); sub(/ \[[0-9a-f]+\]$/, "", name)
+            print id "\t" name }'
+}
+has_other_gpu() {  # an Intel or AMD GPU too (a hybrid laptop)
+    lspci -mm -nn 2>/dev/null | awk -F'"' '$2 ~ /(VGA|3D|Display)/ && $4 ~ /\[(8086|1002)\]/ {f=1} END {exit !f}'
+}
+
+recommend() {  # sets PKGS and STATUS
+    PKGS=() STATUS=none NAME=""
+    local id name
+    while IFS=$'\t' read -r id name; do
+        [[ -n "$id" ]] || continue
+        NAME=$name
+        if (( 16#$id >= 16#1e00 )); then
+            PKGS=(nvidia-open nvidia-utils lib32-nvidia-utils nvidia-settings)
+            has_other_gpu && PKGS+=(nvidia-prime)
+            STATUS=available
+        else
+            STATUS=legacy
+        fi
+    done < <(nvidia_cards)
+    if [[ $STATUS == available ]] && pacman -Q nvidia-open nvidia-utils &>/dev/null; then
+        STATUS=installed
+    fi
+}
+
+case "${1:-check}" in
+check)
+    recommend
+    # one line, KEY=value, easy for the update app to read
+    printf 'status=%s\ngpu=%s\npackages=%s\n' "$STATUS" "$NAME" "${PKGS[*]:-}"
+    ;;
+install)
+    [[ $EUID -eq 0 ]] || { echo "dros-drivers install must run as root" >&2; exit 1; }
+    recommend
+    case $STATUS in
+        none)      echo "No extra graphics driver needed."; exit 0 ;;
+        legacy)    echo "$NAME: this NVIDIA card is older than NVIDIA's current driver supports; keeping the built-in driver."; exit 0 ;;
+        installed) echo "$NAME: NVIDIA driver already installed."; exit 0 ;;
+    esac
+    echo "Installing the NVIDIA driver for $NAME: ${PKGS[*]}"
+    # -Syu, not -Sy: installing new packages on top of an older system can break it
+    pacman -Syu --needed --noconfirm "${PKGS[@]}" || exit 1
+    # Load the driver early, so the DrOS boot screen and sign-in screen use it
+    install -Dm644 /dev/stdin /etc/mkinitcpio.conf.d/20-dros-nvidia.conf <<'CONF'
+# Written by dros-drivers: load NVIDIA's driver early (boot screen, sign-in screen).
+MODULES+=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
+CONF
+    [[ "${2:-}" == --no-initramfs ]] || mkinitcpio -P
+    echo "NVIDIA driver installed. Restart to start using it."
+    ;;
+*) echo "usage: dros-drivers check | install [--no-initramfs]" >&2; exit 2 ;;
+esac

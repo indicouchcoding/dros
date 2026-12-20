@@ -1,0 +1,30 @@
+#!/bin/bash
+# DrOS Game Mode: Steam's Big Picture interface, full screen in gamescope, like SteamOS.
+# Chosen at the sign-in screen. Steam's "Switch to Desktop" (Power menu) runs
+# steamos-session-select, which leaves a note; when Steam exits we start the normal
+# DrOS desktop in the same session, so there's no second sign-in.
+state="${XDG_RUNTIME_DIR:-/tmp}/dros-game-mode-next"
+rm -f "$state"
+
+export XDG_CURRENT_DESKTOP=gamescope
+export XDG_SESSION_DESKTOP=gamescope
+export STEAM_MULTIPLE_XWAYLANDS=1
+export STEAM_GAMESCOPE_VRR_SUPPORTED=1
+export STEAM_GAMESCOPE_HAS_TEARING_SUPPORT=1
+export SRT_URLOPEN_PREFER_STEAM=1
+export STEAM_USE_MANGOAPP=1
+export MANGOHUD_CONFIGFILE="${XDG_RUNTIME_DIR:-/tmp}/mangohud.$$.conf"
+: > "$MANGOHUD_CONFIGFILE"
+
+# -e: Steam integration (overlay, focus, the performance overlay via mangoapp)
+gamescope -e -f --xwayland-count 2 --mangoapp -- \
+    steam -gamepadui -steamos3 -steampal -steamdeck
+rm -f "$MANGOHUD_CONFIGFILE"
+
+if [[ "$(cat "$state" 2>/dev/null)" == desktop ]]; then
+    rm -f "$state"
+    export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE DESKTOP_SESSION=plasma
+    unset STEAM_MULTIPLE_XWAYLANDS STEAM_GAMESCOPE_VRR_SUPPORTED STEAM_GAMESCOPE_HAS_TEARING_SUPPORT \
+          SRT_URLOPEN_PREFER_STEAM STEAM_USE_MANGOAPP MANGOHUD_CONFIGFILE
+    exec /usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland
+fi

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=DrOS Game Mode
+Comment=Steam Big Picture, full screen, like a Steam Deck
+Exec=/usr/bin/dros-game-mode-session
+Type=Application
+DesktopNames=gamescope

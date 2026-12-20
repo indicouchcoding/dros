@@ -1,0 +1,30 @@
+#!/bin/bash
+# Run as root by DrOS Update through pkexec.
+#   dros-update-apply            update DrOS + Arch packages, then system Flatpak apps
+#   dros-update-apply --driver   install the recommended graphics driver
+set -uo pipefail
+export LANG=C.UTF-8 TERM=dumb
+
+if [[ "${1:-}" == --driver ]]; then
+    exec dros-drivers install
+fi
+
+if [[ -e /var/lib/pacman/db.lck ]] && ! pgrep -x pacman >/dev/null; then
+    echo "Removing a stale package-manager lock left by an interrupted update."
+    rm -f /var/lib/pacman/db.lck
+fi
+
+echo "==> Updating DrOS and system packages"
+# Keyrings first, so new signing keys are known before the packages they signed
+pacman -Sy --needed --noconfirm archlinux-keyring dros-keyring || exit 1
+pacman -Su --noconfirm || exit 1
+
+if command -v flatpak >/dev/null; then
+    echo "==> Updating Flatpak apps"
+    flatpak update --system --noninteractive -y || echo "(Flatpak updates didn't finish; they'll be retried next time.)"
+    # Per-user Flatpak apps belong to the person who opened DrOS Update
+    if [[ -n "${PKEXEC_UID:-}" ]]; then
+        runuser -u "$(id -nu "$PKEXEC_UID")" -- flatpak update --user --noninteractive -y 2>/dev/null || true
+    fi
+fi
+echo "==> Done"
