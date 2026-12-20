@@ -1,3 +1,7 @@
 # AUR packages built (in this order) by .github/workflows/build-packages.yml and
-# published as the GitHub Release "pkg-protonup-qt-aur".
+# published as the GitHub Release "pkg-protonup-qt-aur". Each is installed after it
+# builds, so later ones can depend on earlier ones.
+python-inputs
+python-gevent-eventemitter
+python-steam
 protonup-qt
