@@ -8,6 +8,7 @@ on:
     paths:
       - 'packages/dro-bs/**'
       - 'packages/calamares/**'
+      - 'packages/protonup-qt/**'
       - 'ci/build-prebuilt.sh'
       - 'ci/prebuilt-tag.sh'
       - '.github/workflows/build-packages.yml'
@@ -32,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [dro-bs, calamares]
+        package: [dro-bs, calamares, protonup-qt]
     steps:
       - uses: actions/checkout@v4
 
