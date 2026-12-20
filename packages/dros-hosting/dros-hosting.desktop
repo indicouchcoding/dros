@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Hosting Status
+GenericName=PM2 and Cloudflare tunnel
+Comment=See your PM2 apps and Cloudflare tunnel, and connect a tunnel
+Exec=konsole --hold -e dros-hosting
+Icon=network-server
+Terminal=false
+Type=Application
+Categories=Development;System;
+Keywords=pm2;node;cloudflare;cloudflared;tunnel;server;website;hosting;

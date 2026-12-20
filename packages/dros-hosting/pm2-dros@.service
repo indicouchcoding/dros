@@ -1,0 +1,24 @@
+[Unit]
+Description=PM2 apps for %i (DrOS hosting)
+Documentation=https://pm2.keymetrics.io
+After=network-online.target
+Wants=network-online.target
+
+# The same unit "pm2 startup" writes, set up for you by the DrOS installer.
+# Save what's running with "pm2 save" and it comes back at every boot, before anyone signs in.
+[Service]
+Type=forking
+User=%i
+LimitNOFILE=infinity
+LimitNPROC=infinity
+LimitCORE=infinity
+Environment=PM2_HOME=/home/%i/.pm2
+Environment=PATH=/usr/local/bin:/usr/bin
+PIDFile=/home/%i/.pm2/pm2.pid
+Restart=on-failure
+ExecStart=/usr/bin/pm2 resurrect
+ExecReload=/usr/bin/pm2 reload all
+ExecStop=/usr/bin/pm2 kill
+
+[Install]
+WantedBy=multi-user.target

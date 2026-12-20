@@ -64,6 +64,7 @@
 - [x] DrOS Game Mode session (gamescope + Steam Big Picture; Switch to Desktop)
 - [x] DrOS Update app + update notifications; NVIDIA driver (Turing+) installed by the installer when online, or from DrOS Update
 - [x] Printing (CUPS + network printers), Flathub in Discover, codecs, thumbnails, NTFS, calculator, partition manager
+- [x] Hosting: Node.js, npm, PM2 (apps start at boot via pm2-dros@USER, enabled by the installer), cloudflared + `dros-hosting tunnel <token>`, Hosting Status app
 - [ ] Test on real hardware with an NVIDIA card; older NVIDIA (GTX 10xx and earlier) stays on nouveau for now
 - [ ] Customization & personality (Win7-style glass, sounds, DrOS Personalize)
 

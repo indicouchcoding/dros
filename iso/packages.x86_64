@@ -203,6 +203,13 @@ protonup-qt
 dros-game-mode
 ttf-liberation
 
+# ---- Hosting: Node.js, PM2, Cloudflare tunnels ----
+dros-hosting
+nodejs
+npm
+pm2
+cloudflared
+
 # ---- Everyday ease of use ----
 dros-update
 pacman-contrib

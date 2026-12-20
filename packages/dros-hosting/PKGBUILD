@@ -1,0 +1,15 @@
+# Maintainer: DRO <dros@example.com>
+pkgname=dros-hosting
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="DrOS hosting: Node.js, PM2 apps at boot, and Cloudflare tunnels"
+arch=('any')
+url="https://github.com/indicouchcoding/dros"
+license=('GPL-3.0-or-later')
+depends=('nodejs' 'npm' 'pm2' 'cloudflared' 'git' 'konsole')
+
+package() {
+    install -Dm755 "$startdir/dros-hosting" "$pkgdir/usr/bin/dros-hosting"
+    install -Dm644 "$startdir/pm2-dros@.service" "$pkgdir/usr/lib/systemd/system/pm2-dros@.service"
+    install -Dm644 "$startdir/dros-hosting.desktop" "$pkgdir/usr/share/applications/dros-hosting.desktop"
+}

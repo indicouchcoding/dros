@@ -1,0 +1,52 @@
+#!/bin/bash
+# dros-hosting: run your sites from DrOS. PM2 keeps Node apps running; cloudflared connects
+# them to Cloudflare. Both start at boot, before anyone signs in.
+#
+#   dros-hosting                 status of PM2 apps and the Cloudflare tunnel
+#   dros-hosting tunnel TOKEN    connect a Cloudflare tunnel (token from the Cloudflare dashboard)
+#   dros-hosting pm2-boot        start your saved PM2 apps at boot (the installer already does this)
+set -uo pipefail
+user=${SUDO_USER:-$USER}
+b=$(tput bold 2>/dev/null) n=$(tput sgr0 2>/dev/null)
+
+status() {
+    echo "${b}PM2 apps${n}"
+    if systemctl is-enabled --quiet "pm2-dros@$user.service" 2>/dev/null; then
+        echo "  Start at boot: on"
+    else
+        echo "  Start at boot: off   (turn on: dros-hosting pm2-boot)"
+    fi
+    if systemctl list-unit-files "pm2-$user.service" &>/dev/null && systemctl is-enabled --quiet "pm2-$user.service" 2>/dev/null; then
+        echo "  Note: 'pm2 startup' also made pm2-$user.service. DrOS already handles this, so turn"
+        echo "        that one off to avoid starting apps twice: sudo systemctl disable --now pm2-$user"
+    fi
+    pm2 list 2>/dev/null | sed 's/^/  /' || echo "  PM2 isn't running yet. Start an app with: pm2 start app.js"
+    echo "  After starting or changing apps, run ${b}pm2 save${n} so they come back after a restart."
+    echo
+    echo "${b}Cloudflare tunnel${n}"
+    if systemctl is-active --quiet cloudflared.service; then
+        echo "  Connected (cloudflared service is running)"
+    elif systemctl list-unit-files cloudflared.service &>/dev/null && systemctl cat cloudflared.service &>/dev/null; then
+        echo "  Installed but not running: sudo systemctl start cloudflared"
+    else
+        echo "  Not set up. In the Cloudflare dashboard open Zero Trust > Networks > Tunnels,"
+        echo "  pick your tunnel, choose the Linux install option and copy the token, then run:"
+        echo "    ${b}dros-hosting tunnel <token>${n}"
+    fi
+}
+
+case "${1:-status}" in
+status) status ;;
+tunnel)
+    [[ -n "${2:-}" ]] || { echo "usage: dros-hosting tunnel <token>"; exit 2; }
+    # if run without sudo, ask for it; the token goes to cloudflared, never to a file we read back
+    [[ $EUID -eq 0 ]] || exec sudo "$0" tunnel "$2"
+    cloudflared service install "$2" && systemctl enable --now cloudflared.service \
+      && echo "Tunnel connected. It starts at every boot. If this tunnel also runs on another PC (like Windows), stop it there so visitors don't land on a PC without your apps."
+    ;;
+pm2-boot)
+    [[ $EUID -eq 0 ]] || exec sudo "$0" pm2-boot
+    systemctl enable --now "pm2-dros@$user.service" && echo "PM2 apps for $user now start at boot."
+    ;;
+*) sed -n '2,8p' "$0"; exit 2 ;;
+esac

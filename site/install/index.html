@@ -37,6 +37,7 @@
       </ol>
       <ul>
         <li><a href="#windows">Keep Windows too</a></li>
+        <li><a href="#hosting">Run your sites and apps</a></li>
         <li><a href="#virtualbox">Try it in VirtualBox</a></li>
       </ul>
     </nav>
@@ -111,6 +112,17 @@
           <li>Start from the DrOS stick and open the installer. At the disk step choose <b>Install alongside</b>, or <b>Replace a partition</b> and pick the free space.</li>
         </ol>
         <p>After installing, the DrOS boot menu lists both DrOS and Windows.</p>
+      </section>
+
+      <section id="hosting">
+        <h2>Run your sites and apps</h2>
+        <p>DrOS comes with Node.js, PM2 and Cloudflare's tunnel tool, and starts your saved PM2 apps at every boot, before anyone signs in.</p>
+        <ol>
+          <li>Copy your project folders over, then run <code>npm ci</code> in each one. Packages installed on Windows don't run on Linux, so they need a fresh install.</li>
+          <li>Start your apps as usual, for example <code>pm2 start ecosystem.config.js</code>, then run <code>pm2 save</code>. You don't need <code>pm2 startup</code>; DrOS already did that part.</li>
+          <li>In the Cloudflare dashboard, open your tunnel, choose the Linux install option and copy the token. Then run <code>dros-hosting tunnel &lt;token&gt;</code>.</li>
+        </ol>
+        <p>Open <b>Hosting Status</b> from the start menu any time to check on both. If the same tunnel still runs on another PC, stop it there, or some visitors will land on the PC without your apps.</p>
       </section>
 
       <section id="virtualbox">
