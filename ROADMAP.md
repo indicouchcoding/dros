@@ -59,7 +59,15 @@
 | Claude on DrOS | Welcome app shortcuts: claude.ai and Claude Code's official installer | Anthropic's desktop app supports Ubuntu/Debian only; on Arch its docs point to the CLI |
 | DRO-BS on Linux | Mbed TLS 3 (`mbedtls3`), no browser source, VLC, AJA or WebRTC for now | Arch ships Mbed TLS 4; CEF and the rest add weight |
 
-## Next session (Sunday) — where to start
+## Sunday 2026-12-20 — gaming and ease of use (done, testing)
+- [x] Steam, Discord, Lutris, MangoHud, GameMode, gamescope, ProtonUp-Qt (AUR, built in CI); multilib on
+- [x] DrOS Game Mode session (gamescope + Steam Big Picture; Switch to Desktop)
+- [x] DrOS Update app + update notifications; NVIDIA driver (Turing+) installed by the installer when online, or from DrOS Update
+- [x] Printing (CUPS + network printers), Flathub in Discover, codecs, thumbnails, NTFS, calculator, partition manager
+- [ ] Test on real hardware with an NVIDIA card; older NVIDIA (GTX 10xx and earlier) stays on nouveau for now
+- [ ] Customization & personality (Win7-style glass, sounds, DrOS Personalize)
+
+## Earlier note for Sunday
 Main inspirations: **SteamOS** and **Windows 7**.
 1. **Ease of use on the level of Windows**, so new, less tech-savvy users have a solid chance.
 2. **More default apps out of the box**: Steam, Discord and other gaming/streaming programs.

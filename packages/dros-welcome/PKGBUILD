@@ -1,6 +1,6 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-welcome
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc="Welcome to DrOS: first-login tour with shortcuts to updates, apps, DRO-BS and Claude"
 arch=('any')

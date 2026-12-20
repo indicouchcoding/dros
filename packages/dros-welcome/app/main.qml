@@ -122,7 +122,7 @@ ApplicationWindow {
             rowSpacing: 16
             columnSpacing: 16
 
-            Card { iconName: "system-software-update"; heading: "Get updates"; detail: "Keep DrOS and your apps up to date."; onClicked: welcome.updates() }
+            Card { iconName: "dros-update|system-software-update"; heading: "Get updates"; detail: "DrOS Update: system, apps and drivers."; onClicked: welcome.updates() }
             Card { iconName: "plasmadiscover|plasma-discover|system-software-install"; heading: "Find apps"; detail: "Browse thousands of apps, Flatpaks included."; onClicked: welcome.apps() }
             Card { iconName: "preferences-desktop-theme-global"; heading: "Make it yours"; detail: "Colors, wallpaper, panels and widgets."; onClicked: welcome.personalize() }
             Card { iconName: "dro-bs|media-record"; heading: "DRO-BS"; detail: "Stream, record and capture your screen."; onClicked: welcome.droBS() }
