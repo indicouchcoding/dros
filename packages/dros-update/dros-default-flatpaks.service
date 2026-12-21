@@ -3,6 +3,8 @@ Description=Install DrOS's default Flatpak apps (Bottles)
 Wants=network-online.target
 After=network-online.target dros-flathub.service
 ConditionPathExists=!/var/lib/flatpak/app/com.usebottles.bottles
+# not on the live USB, where downloads would fill memory
+ConditionKernelCommandLine=!archisobasedir
 
 [Service]
 Type=oneshot
