@@ -1,0 +1,16 @@
+[Unit]
+Description=Install DrOS's default Flatpak apps (Bottles)
+Wants=network-online.target
+After=network-online.target dros-flathub.service
+ConditionPathExists=!/var/lib/flatpak/app/com.usebottles.bottles
+
+[Service]
+Type=oneshot
+# Bottles is only supported as a Flatpak. Runs once, in the background; with no internet
+# it fails quietly and tries again next boot.
+ExecStart=/usr/bin/flatpak install --system --noninteractive -y flathub com.usebottles.bottles
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

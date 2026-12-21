@@ -1,6 +1,6 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-update
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="DrOS Update: install DrOS, Arch and Flatpak updates and graphics drivers, with update notifications"
 arch=('any')
@@ -27,5 +27,7 @@ package() {
     install -Dm644 "$startdir/dros-flathub.service" "$pkgdir/usr/lib/systemd/system/dros-flathub.service"
     install -d "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
     ln -s ../dros-flathub.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/dros-flathub.service"
+    install -Dm644 "$startdir/dros-default-flatpaks.service" "$pkgdir/usr/lib/systemd/system/dros-default-flatpaks.service"
+    ln -s ../dros-default-flatpaks.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/dros-default-flatpaks.service"
     install -Dm644 "$startdir/icons/dros-update.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/dros-update.svg"
 }
