@@ -1,0 +1,7 @@
+#!/bin/bash
+# Runs inside the new system (Calamares shellprocess@removelive): remove the installer and
+# live-only tools. Only installed packages are named, so one that's missing can't make
+# pacman refuse the whole removal and leave "Install DrOS" behind.
+mapfile -t pkgs < <(pacman -Qq calamares dros-installer ckbcomp mkinitcpio-archiso 2>/dev/null)
+(( ${#pkgs[@]} )) || exit 0
+pacman -Rns --noconfirm "${pkgs[@]}"

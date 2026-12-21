@@ -1,6 +1,6 @@
 # Maintainer: DRO <dros@example.com>
 pkgname=dros-installer
-pkgver=0.3.1
+pkgver=0.3.2
 pkgrel=1
 pkgdesc="DrOS installer: Calamares settings, DrOS branding and slideshow, live-image cleanup"
 arch=('any')
@@ -12,7 +12,7 @@ depends=('calamares' 'sudo' 'grub' 'dros-grub-theme' 'dros-keyring' 'dros-update
 package() {
     install -d "$pkgdir/etc/calamares"
     cp -R "$startdir/calamares/." "$pkgdir/etc/calamares/"
-    chmod 755 "$pkgdir/etc/calamares/scripts/dros-cleanup-live"
+    chmod 755 "$pkgdir"/etc/calamares/scripts/*
     find "$pkgdir/etc/calamares" -type f ! -path '*/scripts/*' -exec chmod 644 {} +
 
     install -Dm755 "$startdir/dros-install" "$pkgdir/usr/bin/dros-install"
